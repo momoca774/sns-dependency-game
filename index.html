@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>ちやほやゲーム</title>
+<title>SNS依存育成ゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,11 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 .stat b{display:block;font-size:20px;line-height:1;font-family:"M PLUS Rounded 1c",sans-serif}
 .stat span{font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .meter-wrap{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.meters .meter-wrap{margin-bottom:0}
+.meter-fill.dep{background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple))}
+.meter-head em.dep-em{color:var(--blue)}
+.meter-note b{color:var(--ink)}
 .meter-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
 .meter-head em{font-style:normal;color:var(--orange);font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px}
 .meter{height:14px;background:var(--bg2);border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
@@ -112,15 +117,15 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7;padding:0 8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:18px;background:#2B2118;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:520px){ .stats{grid-template-columns:1fr 1fr} .hero h1{font-size:30px} .btn{flex:1;justify-content:center} .btn-primary{flex:1 1 100%;order:-1} }
+@media(max-width:520px){ .stats{grid-template-columns:1fr 1fr} .meters{grid-template-columns:1fr} .hero h1{font-size:30px} .btn{flex:1;justify-content:center} .btn-primary{flex:1 1 100%;order:-1} }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <h1>ちやほや<span>ゲーム</span></h1>
-    <p>投稿ボタンを押すだけ。<b>何を書いても、全肯定の信者が群がってくる。</b><br>日常のつぶやきでも、硬い告発ポストでも、反応は同じ——崇拝、気遣い、代弁、拡散。レアな大信者さまが現れることも。</p>
+    <h1>SNS依存<span>育成ゲーム</span></h1>
+    <p>投稿ボタンを押すだけ。<b>何を書いても、いいねと全肯定のリプライが止まらなくなる。</b><br>日常のつぶやきでも、硬い告発ポストでも、反応は同じ——崇拝、気遣い、代弁、拡散。信者にちやほやされる「ちやほや度」と、投稿や返信を繰り返すほど上がる「SNS依存度」、2つの軸で育っていくシミュレーションです。レアな大信者さまが現れることも。</p>
   </header>
 
   <div class="stats" aria-label="カウンター">
@@ -130,10 +135,17 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
     <div class="stat"><b id="postCount">0</b><span>✎ 投稿数</span></div>
   </div>
 
-  <div class="meter-wrap">
-    <div class="meter-head"><span>ちやほや度</span><em id="meterPct">0%</em></div>
-    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
-    <div class="meter-note" id="meterNote">まだ誰も来ていない。投稿すると信者が集まってくるよ。</div>
+  <div class="meters">
+    <div class="meter-wrap">
+      <div class="meter-head"><span>ちやほや度</span><em id="meterPct">0%</em></div>
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-note" id="meterNote">まだ誰も来ていない。投稿すると信者が集まってくるよ。</div>
+    </div>
+    <div class="meter-wrap">
+      <div class="meter-head"><span>SNS依存度</span><em id="depPct" class="dep-em">0%</em></div>
+      <div class="meter"><div class="meter-fill dep" id="depFill"></div></div>
+      <div class="meter-note"><b id="depStage">まだ余裕</b> — 投稿・返信・生成ボタンを使うたび、あなたの行動そのもので上がっていく。</div>
+    </div>
   </div>
 
   <section class="composer" id="composer">
@@ -144,7 +156,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
       <button class="btn btn-sub" id="randomBtn">🎲 おまかせ（日常）</button>
       <button class="btn btn-accuse" id="accuseBtn">⚠ 告発ポスト生成</button>
     </div>
-    <p class="hint">「おまかせ」は他愛ない日常ネタ、「告発ポスト生成」は文体仕様だけで作った硬い告発文が入ります。核は格安予約アプリ×ホテルの題材です。どちらで投稿しても、信者のちやほやっぷりは変わりません。</p>
+    <p class="hint">「おまかせ」は他愛ない日常ネタ、「告発ポスト生成」は文体仕様だけで作った硬い告発文が入ります。核は格安予約アプリ×ホテルの題材です。どちらで投稿しても、集まってくる反応の熱量は変わりません。</p>
   </section>
 
   <div class="rare-banner" id="rareBanner">✦ レア信者あらわる！ ✦</div>
@@ -159,7 +171,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
 
   <section class="about">
     <b>このゲームについて</b><br>
-    投稿1件につき、信者は6〜9人ランダムで集まります。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度が100%になると、あなたの投稿に大きな赤い「自業自得」スタンプが押されます。たまに「通りすがりの一般人」が疑問リプを付けることもありますが、信者たちがスレッドに群がって、叩いたり諭したりして追い払ってくれます。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が大きく上がり、相手の信者が大喜びの追加返信をくれます（他の信者の便乗つき）。
+    投稿1件につき、信者は6〜9人ランダムで集まります。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度が100%になると、あなたの投稿に大きな赤い「自業自得」スタンプが押されます。SNS依存度は別軸で、投稿する（+15）・信者へ返信する（+8）・「告発ポスト生成」や「おまかせ」を使う（+3）といった、あなたの行動そのもので上がっていきます。たまに「通りすがりの一般人」が疑問リプを付けることもありますが、信者たちがスレッドに群がって、叩いたり諭したりして追い払ってくれます。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が大きく上がり（依存度も+8）、相手の信者が労いや評価の追加返信をくれます（他の信者の便乗つき）。
     <div class="types">
       <span class="chip">全肯定bot｜崇拝型</span><span class="chip">おかん系信者｜気遣い型</span><span class="chip">代弁ファイター｜代弁型</span><span class="chip">拡散まにあ｜拡散型</span><span class="chip">古参ウォッチャー｜古参型</span><span class="chip">もっと見せて君｜需要型</span><span class="chip">深読み考察班｜深読み型</span><span class="chip">自業自得奉行｜断罪型</span><span class="chip">関西弁ガチ恋おじさん｜ガチ恋型</span><span class="chip" style="border-color:var(--gold);background:var(--gold-bg)">大信者さま｜教祖型・レア</span>
     </div>
@@ -296,7 +308,7 @@ var BINJOU = [
 "便乗で恐縮ですが、私からも全力で感謝を！主さんはやっぱり別格です！",
 "この空気、最高すぎる…！主さんと信者の絆は永遠ですね！"
 ];
-var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0};
+var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0,dep:0,depMax:false};
 var $=function(id){return document.getElementById(id)};
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
@@ -315,12 +327,31 @@ function updateStats(){
   var note=$("meterNote");
   if(pct===0) note.textContent="まだ誰も来ていない。投稿すると信者が集まってくるよ。";
   else if(pct<40) note.textContent="信者が集まり始めた…ざわ…ざわ…";
-  else if(pct<80) note.textContent="リプ欄がちやほやで埋まってきた！";
-  else if(pct<100) note.textContent="あと少しでちやほやMAX！";
-  else note.textContent="ちやほや度MAX！ あなたは今日も絶対正義です。";
+  else if(pct<80) note.textContent="リプ欄が承認と称賛で埋まってきた！";
+  else if(pct<100) note.textContent="あと少しでちやほや度MAX！";
+  else note.textContent="ちやほや度MAX！ 承認のシャワーに溺れている…。";
+  var dep=Math.min(100,state.dep||0);
+  $("depFill").style.width=dep+"%";
+  $("depPct").textContent=dep+"%";
+  $("depStage").textContent=depStageLabel(dep);
 }
-$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); $("postInput").focus(); toast("日常ネタをセットしたよ"); });
-$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); $("postInput").focus(); toast("告発ポストを生成したよ"); });
+function depStageLabel(p){
+  if(p>=100) return "SNS依存MAX";
+  if(p>=75) return "かなり依存";
+  if(p>=50) return "依存気味";
+  if(p>=25) return "ちょっと依存";
+  return "まだ余裕";
+}
+function addDep(n){
+  state.dep=Math.min(100,(state.dep||0)+n);
+  if(state.dep>=100 && !state.depMax){
+    state.depMax=true;
+    setTimeout(function(){ toast("もうSNSなしではいられない…！"); },350);
+  }
+  updateStats();
+}
+$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); $("postInput").focus(); addDep(3); toast("日常ネタをセットしたよ（依存度 +3）"); });
+$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); $("postInput").focus(); addDep(3); toast("告発ポストを生成したよ（依存度 +3）"); });
 
 function buildPlan(){
   var count=rand(6,9);
@@ -339,7 +370,7 @@ function postNow(){
   var text=$("postInput").value.trim();
   if(!text) text=pick(DAILY);
   state.posting=true;
-  state.posts++; state.totalPlanned=0; state.done=0;
+  state.posts++; state.totalPlanned=0; state.done=0; addDep(15);
   $("postBtn").disabled=true; $("postBtn").textContent="信者が集まっています…";
   $("emptyState").style.display="none";
   $("resetWrap").classList.remove("show");
@@ -378,7 +409,7 @@ function postNow(){
     var st=card.querySelector(".stamp"); if(st) st.classList.add("show");
     $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
     $("resetWrap").classList.add("show");
-    toast("ちやほや完了！ "+state.fans+"人の信者が集まったよ");
+    toast("投稿完了！ "+state.fans+"人の信者が集まったよ");
   }, delay+400);
   state.timers.push(finishTimer);
 }
@@ -455,8 +486,9 @@ function attachReplyUI(el,type,card){
     timeline.appendChild(mine);
     mine.scrollIntoView({behavior:"smooth",block:"nearest"});
     state.bonus=(state.bonus||0)+12;
+    addDep(8);
     updateStats();
-    toast("返信した！ ちやほや度 +12");
+    toast("返信した！ ちやほや度アップ＆依存度 +8");
     var t1=setTimeout(function(){ spawnFollow(type,pick(ECSTATIC),card,"大喜び"); },rand(600,1100));
     state.timers.push(t1);
     var others=TYPES.filter(function(t){return !t.rare && t.key!==type.key});
@@ -507,7 +539,7 @@ function spawnMob(card){
 $("postBtn").addEventListener("click",postNow);
 $("resetBtn").addEventListener("click",function(){
   state.timers.forEach(clearTimeout); state.timers=[];
-  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0};
+  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0,dep:0,depMax:false};
   $("timeline").innerHTML='<div class="empty" id="emptyState">タイムラインはまだ静かです。<br>投稿すると、0.8〜1.5秒おきに信者が1人ずつ流れ込んできます。</div>';
   $("postInput").value="";
   $("resetWrap").classList.remove("show");
