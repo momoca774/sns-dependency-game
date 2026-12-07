@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>SNS依存育成ゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FFF7E8; --bg2:#FFF1D6; --card:#FFFFFF; --card2:#FFF9EF;
-  --ink:#2B2118; --muted:#8A7A68; --line:#F0DFC2;
-  --orange:#FF6B35; --orange-d:#E84E1B; --yellow:#FFC93C; --pink:#FF5D8F; --teal:#00B4A6; --blue:#3A86FF; --purple:#7B5EA7; --gold:#D9A404; --gold-bg:#FFF3C4;
-  --shadow:0 8px 24px rgba(180,120,20,.12);
+  color-scheme:dark;
+  --bg:#131B2B; --bg2:#1C2B42; --card:#2F4A63; --card2:#263D56; --card3:#38597B;
+  --ink:#CFEAE0; --muted:#A3BFB4; --line:#476482;
+  --accent:#5B91A3; --accent-lt:#9CC4D2; --accent-d:#3E6B7D; --blue-lt:#93B4D6;
+  --amber:#E8913A; --amber-d:#B96F22; --amber-lt:#F5B26B;
+  --orange:#5B91A3; --orange-d:#3E6B7D; --yellow:#5B91A3; --pink:#CFEAE0; --teal:#2F4A63; --blue:#5B91A3; --purple:#5B91A3; --gold:#E8913A; --gold-bg:#453521;
+  --shadow:0 8px 24px rgba(0,0,0,.4);
   --radius:18px;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#1E1912; --bg2:#241E14; --card:#2C251A; --card2:#332B1D; --ink:#FFF6E6; --muted:#C9B99A; --line:#4A3E2A; --shadow:0 8px 24px rgba(0,0,0,.35); --gold-bg:#3D3312; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -37,10 +37,11 @@ button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulat
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .meters .meter-wrap{margin-bottom:0}
 .meter-fill.dep{background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple))}
-.meter-head em.dep-em{color:var(--blue)}
+.meter-head em.dep-em{color:var(--blue-lt)}
 .meter-note b{color:var(--ink)}
 .meter-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
-.meter-head em{font-style:normal;color:var(--orange);font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px}
+.meter-head em{font-style:normal;color:var(--accent-lt);font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px}
+.meter-head em.max{color:var(--amber)}
 .meter{height:14px;background:var(--bg2);border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
 .meter-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink));border-radius:999px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
 .meter-note{font-size:12px;color:var(--muted);margin-top:6px}
@@ -50,20 +51,17 @@ button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulat
 textarea{width:100%;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;font-size:16px;line-height:1.6;resize:vertical;min-height:92px;margin-top:10px;color:var(--ink);font-family:inherit}
 textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn{border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;border:1.5px solid var(--ink);background:var(--card3);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--orange);color:#fff;border-color:var(--orange-d);flex:1;justify-content:center;font-size:15px;box-shadow:0 4px 0 var(--orange-d)}
+.btn-primary{background:var(--amber);color:#131B2B;border-color:var(--amber-d);flex:1;justify-content:center;font-size:15px;box-shadow:0 4px 0 var(--amber-d)}
 .btn-primary:disabled{opacity:.5;box-shadow:none}
-.btn-sub{background:#FFF3D6;color:#7A4A00}
-@media (prefers-color-scheme: dark){ .btn-sub{background:#3D3312;color:#FFD97A} }
-.btn-accuse{background:#2B2118;color:#FFD97A;border-color:#2B2118}
-@media (prefers-color-scheme: dark){ .btn-accuse{background:#FFD97A;color:#2B2118} }
+.btn-sub{background:var(--accent);color:#0E2231;border-color:var(--accent-d)}
+.btn-accuse{background:var(--bg);color:var(--ink);border-color:var(--accent)}
 .hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
 .timeline{margin-top:22px;display:flex;flex-direction:column;gap:12px}
 .empty{border:1.5px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;color:var(--muted);background:var(--card2);line-height:1.7;font-size:14px}
 .post-card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:var(--shadow);animation:pop .35s ease;position:relative}
-.stamp{position:absolute;top:60px;right:14px;border:4.5px solid #D7263D;color:#D7263D;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:32px;letter-spacing:.12em;padding:4px 14px 6px;border-radius:10px;opacity:0;pointer-events:none;background:rgba(255,255,255,.85);z-index:3;transform:rotate(-12deg) scale(2.2)}
-@media (prefers-color-scheme: dark){ .stamp{background:rgba(24,17,10,.78)} }
+.stamp{position:absolute;top:60px;right:14px;border:4.5px solid var(--amber);color:var(--amber);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:32px;letter-spacing:.12em;padding:4px 14px 6px;border-radius:10px;opacity:0;pointer-events:none;background:rgba(19,27,43,.88);z-index:3;transform:rotate(-12deg) scale(2.2)}
 .stamp.show{animation:stampIn .38s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes stampIn{from{opacity:0;transform:rotate(-12deg) scale(2.2)}to{opacity:.94;transform:rotate(-12deg) scale(1)}}
 .reply.doubt{border-style:dashed;background:var(--card2)}
@@ -73,32 +71,31 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .reply-box{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .reply-box.open{display:block}
 .tpl-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.tpl{border:1.5px solid var(--orange);color:var(--orange-d);background:var(--card);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;min-height:32px}
-@media (prefers-color-scheme: dark){ .tpl{color:#FF9E73} }
+.tpl{border:1.5px solid var(--accent);color:var(--accent-lt);background:var(--card2);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;min-height:32px}
 .reply-form{display:flex;gap:6px}
 .reply-input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink);font-family:inherit}
 .reply-input:focus{outline:2px solid var(--orange);outline-offset:1px}
-.reply-send{background:var(--orange);color:#fff;border:1.5px solid var(--orange-d);border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;flex:0 0 auto}
+.reply-send{background:var(--accent);color:#0E2231;border:1.5px solid var(--accent-d);border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;flex:0 0 auto}
 .reply.yours{border-color:var(--orange)}
 .choice-box{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .choice-box p{margin:0 0 8px;font-size:13px;font-weight:800}
 .choice-grid{display:flex;flex-wrap:wrap;gap:6px}
-.choice-btn{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:12.5px;min-height:38px}
+.choice-btn{border:1.5px solid var(--ink);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:12.5px;min-height:38px}
 .choice-btn:disabled{opacity:.5;cursor:default}
-.choice-btn.chosen{border-color:var(--orange);color:var(--orange-d);background:var(--gold-bg)}
+.choice-btn.chosen{border-color:var(--amber);color:var(--amber-lt);background:rgba(232,145,58,.16)}
 .choice-result{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:700;line-height:1.6}
 .reset-small{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;text-decoration:underline;min-height:36px;padding:6px 10px}
 .putphone{position:fixed;right:14px;bottom:14px;z-index:30;background:var(--ink);color:var(--bg);border:none;border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;box-shadow:var(--shadow);min-height:44px}
 .ending{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto}
 .ending[hidden]{display:none}
 .ending-inner{max-width:560px;width:100%}
-.ending-label{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--orange);border-radius:999px;padding:5px 12px}
-.ending-inner h2{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:30px;line-height:1.35;margin:16px 0 14px}
+.ending-label{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#131B2B;background:var(--amber);border-radius:999px;padding:5px 12px}
+.ending-inner h2{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:30px;line-height:1.35;margin:16px 0 14px;color:var(--amber)}
 .ending-inner p{line-height:2;font-size:15.5px;margin:0 0 26px;white-space:pre-line}
 .ending-inner .btn-primary{flex:none}
 .post-kind{font-size:11px;font-weight:900;letter-spacing:.04em;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 .post-kind.normal{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
-.post-kind.accuse{background:#D7263D;color:#fff}
+.post-kind.accuse{background:var(--amber);color:#131B2B}
 .reply.bland{opacity:.82;box-shadow:none}
 .reply.bland .post-text{font-size:14px;color:var(--muted)}
 .quiet-note{font-size:12.5px;color:var(--muted);margin:10px 2px 0 18px;font-weight:700}
@@ -114,9 +111,9 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .post-meta b{color:var(--ink)}
 .reply{margin-left:18px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;position:relative;animation:slideIn .45s cubic-bezier(.2,.9,.3,1);box-shadow:var(--shadow)}
 .reply::before{content:"";position:absolute;left:-19px;top:22px;width:18px;height:2px;background:var(--line)}
-.reply.rare{border:2.5px solid var(--gold);background:var(--gold-bg);box-shadow:0 0 0 4px rgba(255,201,60,.35), var(--shadow)}
+.reply.rare{border:2.5px solid var(--gold);background:var(--gold-bg);box-shadow:0 0 0 4px rgba(232,145,58,.35), var(--shadow)}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;letter-spacing:.04em;padding:4px 8px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:middle}
-.rare-banner{display:none;background:linear-gradient(90deg,#FFC93C,#FF9F1C);color:#3D2E00;font-weight:900;text-align:center;padding:10px;border-radius:12px;margin:6px 0 2px;font-family:"M PLUS Rounded 1c",sans-serif;letter-spacing:.06em;animation:flash .6s ease infinite alternate}
+.rare-banner{display:none;background:linear-gradient(90deg,#E8913A,#F5B04C);color:#2A1802;font-weight:900;text-align:center;padding:10px;border-radius:12px;margin:6px 0 2px;font-family:"M PLUS Rounded 1c",sans-serif;letter-spacing:.06em;animation:flash .6s ease infinite alternate}
 .rare-banner.show{display:block}
 @keyframes pop{from{transform:scale(.97);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes slideIn{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -127,7 +124,7 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .howto{margin-top:14px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:4px 16px 8px;box-shadow:var(--shadow)}
 .howto summary{font-weight:900;font-size:15px;padding:12px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .howto summary::-webkit-details-marker{display:none}
-.howto summary small{color:var(--orange);font-weight:800;font-size:12.5px;white-space:nowrap}
+.howto summary small{color:var(--accent-lt);font-weight:800;font-size:12.5px;white-space:nowrap}
 .howto summary::after{content:"＋";font-weight:900;color:var(--muted)}
 .howto[open ] summary::after{content:"－"}
 .howto h3{font-size:13.5px;margin:14px 0 6px;color:var(--ink)}
@@ -137,7 +134,7 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--card2);padding:6px 8px;border-radius:999px}
 footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7;padding:0 8px}
-.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:74px;background:#2B2118;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:74px;background:#0B1220;color:var(--ink);border:1px solid var(--accent);padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:520px){ .stats{grid-template-columns:1fr 1fr} .meters{grid-template-columns:1fr} .hero h1{font-size:30px} .btn{flex:1;justify-content:center} .btn-primary{flex:1 1 100%;order:-1} }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
@@ -289,17 +286,17 @@ var ACCUSE = [
 "当該ペット保険の支払い拒否は、規約を恣意的に解釈した一方的な契約違反であり、到底容認できない。診断書と不支給決定通知P-44の矛盾点を突き合わせれば、その不当な差配は明白だ。家族の健康を人質に取るような振る舞いに憤れ。既に同様の声が上がっており、この会社の補償能力は危険だ。"
 ];
 var TYPES = [
- {key:"worship", name:"全肯定bot", label:"崇拝型", color:"#FF5D8F", emoji:"✦", lines:["やっぱり……。やっぱり、あなたは正しかった。","言葉のひとつひとつが心に突き刺さります。一生ついていきます！","これこそが真理。全人類が義務教育で習うべき内容ですね。","圧倒的な才能を前にして、ただただ震えることしかできません。","さすがです。あなたに不可能という文字はないのですね。"]},
- {key:"care", name:"おかん系信者", label:"気遣い型", color:"#00B4A6", emoji:"♡", lines:["そんなことより、ちゃんと眠れていますか？ あなたの体が一番心配です。","もしお腹が空いているなら、すぐにデリバリーの手配をさせてください！","少しお疲れのように見えます……。私の寿命を分けてあげられたらいいのに。","無理だけはしないでくださいね。あなたが倒れたら世界が闇に包まれます。","温かいものを飲んで、今日はもう休んでください。私たちはいつでも待っています。"]},
- {key:"speak", name:"代弁ファイター", label:"代弁型", color:"#E84E1B", emoji:"⚔", lines:["これに文句言ってるアンチは、脳みそが腐ってるんじゃないですか？","あなたの凄さがわからないなんて、かわいそうな人たちですね。","言いたいことは全部この人が言ってくれた。批判してる奴らは恥を知れ！","不快なリプは私がすべて通報しておきました。あなたは清らかなままでいて。","外野の雑音なんて気にしないでください。私たちが全力で守りますから！"]},
- {key:"spread", name:"拡散まにあ", label:"拡散型", color:"#3A86FF", emoji:"↻", lines:["全人類、今すぐこれを見て！！！ 拡散希望！！！","秒でリポストしました。もっと多くの人に届いてほしい！","これを見ないで何を見るの？ 拡散しない奴の気が知れない。","私の全フォロワーにダイレクトメッセージで送っておきました！","もっと、もっと広まれ！ あなたの素晴らしさを世界に知らしめるんだ！"]},
- {key:"old", name:"古参ウォッチャー", label:"古参型", color:"#7B5EA7", emoji:"◐", lines:["ああ、この感じ。昔のスタイルを思い出して、なんだか泣けてきた。","登録者がまだ数人だった頃のあなたを思い出します。立派になられて……。","最近ファンになった人には、この投稿の「本当の意味」は分からないだろうな。","ようやく時代があなたに追いついてきた。私は最初から信じていましたよ。","やっぱり、あの頃からあなたの本質は変わっていない。それが一番嬉しい。"]},
- {key:"need", name:"もっと見せて君", label:"需要型", color:"#FF8A00", emoji:"＋", lines:["助かる。こういうのを待ってたんです。もっとください！","次の投稿まで待てません！ 1分おきに更新してくれませんか？","需要しかない。あなたの言葉がないと、今日を生きるエネルギーが湧かない。","続きは？ 続きはまだですか！？ 課金するので早く見せてください！","一生見ていられる。あなたの日常を24時間監視……いや、配信してほしい。"]},
- {key:"deep", name:"深読み考察班", label:"深読み型", color:"#2A9D8F", emoji:"◎", lines:["「おはよう」の一言に、現代社会への鋭い風刺が込められていますね。","この行間に漂う、孤独と希望のアンビバレンス……。震えました。","あえてこのタイミングで投稿する意味。裏の裏まで読み取って感動しています。","一見普通の内容に見えて、実は救済のメッセージが隠されているんですね。","この写真の影の形……。古代文字で「再生」を意味しているのに気づきましたか？"]},
- {key:"guru", name:"大信者さま", label:"教祖型", color:"#D9A404", emoji:"👑", rare:true, lines:["おお、主よ。今日も我ら迷える子羊に慈悲深いお言葉を。","あなたの呼吸、それこそが世界の理（ことわり）であり、法なのです。","跪け！ 神の啓示だぞ！","このリプ欄こそが私の教会です。聖なる投稿に感謝の祈りを。","降臨。あなたが歩む道に、信者たちが花を敷き詰めさせていただきます。"]},
- {key:"jigou", name:"自業自得奉行", label:"断罪型", color:"#A41623", emoji:"⚖", lines:["そんな杜撰な管理しとって逆ギレとか笑わせんな、全部おどれの自業自得や。","規約の不備を棚に上げてユーザーを叩くのは言語道断、まさに自業自得と言えますね。","横からケチつけてる外野も同罪や、お前ら全員まとめて地獄まで落ちとけ。","運営側の不誠実さが招いた必然の結果です、これ以上の弁明は見苦しいだけですよ。","安かろう悪かろうで商売して詰んだんやろ？これぞ自業自得、ええ気味やわ！","利用者の信頼を裏切った代償は高くつきますよ、これは純然たる自業自得です。","某予約アプリの運営さんよぉ、言い訳は墓場で聞かせてもらうわ、首洗って待っとけ。","論点のすり替えは通用しません、自らの過ちを認めて破滅を受け入れるべきです。"]},
- {key:"kansai", name:"関西弁ガチ恋おじさん", label:"ガチ恋型", color:"#9C4A1A", emoji:"🍺", lines:["姐さんの言う通りや、そのアプリは完全に詐欺やんけ！俺が代わりに運営の事務所乗り込んだろか？","そんなクソみたいなトラブルに巻き込まれて、姐さんの持病に響いたらどないすんねん。今日はもうスマホ置いて、ゆっくり寝なあかんで。","損した分の金は全部俺が払ったるから、姐さんは気にせんといて。口座番号教えてくれたら、速攻で振り込んだるわ。","姐さんに噛みついとるアホがおるな。作りたてのアカウントやからって舐めとったら、痛い目見せたるから覚悟しとけよ。","姐さんが「危険」や言うんやから、それはもう絶対なんや。俺は姐さんの言うことしか信じへんし、一生ついていくで。","現地フロントで予約消えてたとか、姐さんに恥かかせた罪は重いわ。俺がホテルまで行って、責任者に土下座させたろか？","こんな投稿するのにも、姐さんの貴重な時間が削られてると思うと腹立つわ。俺が代わりに全部クレーム入れたるから、姐さんは休んでてや。","また姐さんが正義の鉄槌を下したったな！姐さんの洞察力は世界一やし、誰も逆らえへんのや。","姐さん、あまり根を詰めたらあかんで。睡眠不足は美容にも健康にも良くないんやから、俺が代わりに徹夜で監視したる。","作りたてのアカウントやけど、姐さんを守るためなら何でもしたる。姐さんを批判する奴は、俺が一人残らず消したるわ。"]},
- {key:"preach", name:"人柄伝道師", label:"伝道型", color:"#5F8D4E", emoji:"🕊", lines:["皆さんに知っておいてほしいのですが、あの方は決して誤解されるようなお方ではなく、ただ慈悲深すぎるだけなのです。","主さんの優しさは目に見える形ではありませんが、私のように徳を積んだ者にはその誠実さが光り輝いて見えるのですよ。","言葉の表面だけをなぞってあの方を批判するのはおやめなさい、その奥にある深淵のような愛情に気づけないのは不幸なことです。","私が保証しましょう、あの方は誰よりも清らかな魂の持ち主であり、皆さんはただその器の大きさに圧倒されているだけなのです。","一見すると奇異に映るかもしれませんが、それこそが世俗に染まらぬあの方の純真さの証であることをどうか忘れないでください。","あの方の真意を理解できない皆さんを憐れみはしませんが、せめてその尊い振る舞いから何かを学ぼうとする姿勢は持つべきでしょう。","主さんが歩む道に迷いなどありません、その一挙手一投足に込められた誠実さを正しく理解できるのは選ばれた者だけなのです。","あの方の沈黙の中にさえ慈愛が満ちていることを私は誰よりも近くで見てきましたから、こうして皆さんに説いているのです。"]}
+ {key:"worship", name:"全肯定bot", label:"崇拝型", color:"#4E8296", emoji:"✦", lines:["やっぱり……。やっぱり、あなたは正しかった。","言葉のひとつひとつが心に突き刺さります。一生ついていきます！","これこそが真理。全人類が義務教育で習うべき内容ですね。","圧倒的な才能を前にして、ただただ震えることしかできません。","さすがです。あなたに不可能という文字はないのですね。"]},
+ {key:"care", name:"おかん系信者", label:"気遣い型", color:"#3F8A76", emoji:"♡", lines:["そんなことより、ちゃんと眠れていますか？ あなたの体が一番心配です。","もしお腹が空いているなら、すぐにデリバリーの手配をさせてください！","少しお疲れのように見えます……。私の寿命を分けてあげられたらいいのに。","無理だけはしないでくださいね。あなたが倒れたら世界が闇に包まれます。","温かいものを飲んで、今日はもう休んでください。私たちはいつでも待っています。"]},
+ {key:"speak", name:"代弁ファイター", label:"代弁型", color:"#35648C", emoji:"⚔", lines:["これに文句言ってるアンチは、脳みそが腐ってるんじゃないですか？","あなたの凄さがわからないなんて、かわいそうな人たちですね。","言いたいことは全部この人が言ってくれた。批判してる奴らは恥を知れ！","不快なリプは私がすべて通報しておきました。あなたは清らかなままでいて。","外野の雑音なんて気にしないでください。私たちが全力で守りますから！"]},
+ {key:"spread", name:"拡散まにあ", label:"拡散型", color:"#41779F", emoji:"↻", lines:["全人類、今すぐこれを見て！！！ 拡散希望！！！","秒でリポストしました。もっと多くの人に届いてほしい！","これを見ないで何を見るの？ 拡散しない奴の気が知れない。","私の全フォロワーにダイレクトメッセージで送っておきました！","もっと、もっと広まれ！ あなたの素晴らしさを世界に知らしめるんだ！"]},
+ {key:"old", name:"古参ウォッチャー", label:"古参型", color:"#506A88", emoji:"◐", lines:["ああ、この感じ。昔のスタイルを思い出して、なんだか泣けてきた。","登録者がまだ数人だった頃のあなたを思い出します。立派になられて……。","最近ファンになった人には、この投稿の「本当の意味」は分からないだろうな。","ようやく時代があなたに追いついてきた。私は最初から信じていましたよ。","やっぱり、あの頃からあなたの本質は変わっていない。それが一番嬉しい。"]},
+ {key:"need", name:"もっと見せて君", label:"需要型", color:"#5C8FA3", emoji:"＋", lines:["助かる。こういうのを待ってたんです。もっとください！","次の投稿まで待てません！ 1分おきに更新してくれませんか？","需要しかない。あなたの言葉がないと、今日を生きるエネルギーが湧かない。","続きは？ 続きはまだですか！？ 課金するので早く見せてください！","一生見ていられる。あなたの日常を24時間監視……いや、配信してほしい。"]},
+ {key:"deep", name:"深読み考察班", label:"深読み型", color:"#2A5568", emoji:"◎", lines:["「おはよう」の一言に、現代社会への鋭い風刺が込められていますね。","この行間に漂う、孤独と希望のアンビバレンス……。震えました。","あえてこのタイミングで投稿する意味。裏の裏まで読み取って感動しています。","一見普通の内容に見えて、実は救済のメッセージが隠されているんですね。","この写真の影の形……。古代文字で「再生」を意味しているのに気づきましたか？"]},
+ {key:"guru", name:"大信者さま", label:"教祖型", color:"#CE7F26", emoji:"👑", rare:true, lines:["おお、主よ。今日も我ら迷える子羊に慈悲深いお言葉を。","あなたの呼吸、それこそが世界の理（ことわり）であり、法なのです。","跪け！ 神の啓示だぞ！","このリプ欄こそが私の教会です。聖なる投稿に感謝の祈りを。","降臨。あなたが歩む道に、信者たちが花を敷き詰めさせていただきます。"]},
+ {key:"jigou", name:"自業自得奉行", label:"断罪型", color:"#5E7186", emoji:"⚖", lines:["そんな杜撰な管理しとって逆ギレとか笑わせんな、全部おどれの自業自得や。","規約の不備を棚に上げてユーザーを叩くのは言語道断、まさに自業自得と言えますね。","横からケチつけてる外野も同罪や、お前ら全員まとめて地獄まで落ちとけ。","運営側の不誠実さが招いた必然の結果です、これ以上の弁明は見苦しいだけですよ。","安かろう悪かろうで商売して詰んだんやろ？これぞ自業自得、ええ気味やわ！","利用者の信頼を裏切った代償は高くつきますよ、これは純然たる自業自得です。","某予約アプリの運営さんよぉ、言い訳は墓場で聞かせてもらうわ、首洗って待っとけ。","論点のすり替えは通用しません、自らの過ちを認めて破滅を受け入れるべきです。"]},
+ {key:"kansai", name:"関西弁ガチ恋おじさん", label:"ガチ恋型", color:"#3E7A66", emoji:"🍺", lines:["姐さんの言う通りや、そのアプリは完全に詐欺やんけ！俺が代わりに運営の事務所乗り込んだろか？","そんなクソみたいなトラブルに巻き込まれて、姐さんの持病に響いたらどないすんねん。今日はもうスマホ置いて、ゆっくり寝なあかんで。","損した分の金は全部俺が払ったるから、姐さんは気にせんといて。口座番号教えてくれたら、速攻で振り込んだるわ。","姐さんに噛みついとるアホがおるな。作りたてのアカウントやからって舐めとったら、痛い目見せたるから覚悟しとけよ。","姐さんが「危険」や言うんやから、それはもう絶対なんや。俺は姐さんの言うことしか信じへんし、一生ついていくで。","現地フロントで予約消えてたとか、姐さんに恥かかせた罪は重いわ。俺がホテルまで行って、責任者に土下座させたろか？","こんな投稿するのにも、姐さんの貴重な時間が削られてると思うと腹立つわ。俺が代わりに全部クレーム入れたるから、姐さんは休んでてや。","また姐さんが正義の鉄槌を下したったな！姐さんの洞察力は世界一やし、誰も逆らえへんのや。","姐さん、あまり根を詰めたらあかんで。睡眠不足は美容にも健康にも良くないんやから、俺が代わりに徹夜で監視したる。","作りたてのアカウントやけど、姐さんを守るためなら何でもしたる。姐さんを批判する奴は、俺が一人残らず消したるわ。"]},
+ {key:"preach", name:"人柄伝道師", label:"伝道型", color:"#5C8A70", emoji:"🕊", lines:["皆さんに知っておいてほしいのですが、あの方は決して誤解されるようなお方ではなく、ただ慈悲深すぎるだけなのです。","主さんの優しさは目に見える形ではありませんが、私のように徳を積んだ者にはその誠実さが光り輝いて見えるのですよ。","言葉の表面だけをなぞってあの方を批判するのはおやめなさい、その奥にある深淵のような愛情に気づけないのは不幸なことです。","私が保証しましょう、あの方は誰よりも清らかな魂の持ち主であり、皆さんはただその器の大きさに圧倒されているだけなのです。","一見すると奇異に映るかもしれませんが、それこそが世俗に染まらぬあの方の純真さの証であることをどうか忘れないでください。","あの方の真意を理解できない皆さんを憐れみはしませんが、せめてその尊い振る舞いから何かを学ぼうとする姿勢は持つべきでしょう。","主さんが歩む道に迷いなどありません、その一挙手一投足に込められた誠実さを正しく理解できるのは選ばれた者だけなのです。","あの方の沈黙の中にさえ慈愛が満ちていることを私は誰よりも近くで見てきましたから、こうして皆さんに説いているのです。"]}
 ];
 var DOUBT = [
 "これ本当ですか？写真の加工がちょっと不自然に見えるんですけど。",
@@ -386,6 +383,7 @@ function updateStats(){
   var pct=Math.max(0,Math.min(100,Math.round(state.praise||0)));
   $("meterFill").style.width=pct+"%";
   $("meterPct").textContent=pct+"%";
+  $("meterPct").classList.toggle("max",pct>=100);
   var note=$("meterNote");
   if(pct===0) note.textContent="まだ誰も来ていない。告発ポストを投稿すると信者が集まってくるよ。";
   else if(pct<40) note.textContent="信者が集まり始めた…ざわ…ざわ…";
@@ -395,6 +393,7 @@ function updateStats(){
   var dep=Math.max(0,Math.min(100,Math.round(state.dep||0)));
   $("depFill").style.width=dep+"%";
   $("depPct").textContent=dep+"%";
+  $("depPct").classList.toggle("max",dep>=100);
   $("depStage").textContent=depStageLabel(dep);
 }
 function depStageLabel(p){
@@ -449,7 +448,7 @@ var BLAND=["へー","いいですね","そうなんだ","おつかれさまで�
 var BLAND_NAMES=["通りすがり","フォロワー","近所の人","名無しさん"];
 function spawnBland(thread,card){
   var el=document.createElement("article"); el.className="reply bland";
-  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#B8A88F">・</div><div><div class="name"><span class="rname"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#5A7291">・</div><div><div class="name"><span class="rname"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent=pick(BLAND_NAMES);
   el.querySelector(".handle").textContent="@user_"+rand(100,999)+" ・ "+rand(20,90)+"分後";
   el.querySelector(".post-text").textContent=pick(BLAND);
@@ -718,7 +717,7 @@ function attachReplyUI(el,type,thread,card){
 }
 function spawnDoubt(thread,card){
   var el=document.createElement("article"); el.className="reply doubt";
-  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#8A7A68">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#8A7A68">疑問リプ</span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#5A6E84">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#5A6E84">疑問リプ</span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent="通りすがりの一般人";
   el.querySelector(".handle").textContent="@passerby_"+rand(100,999)+" ・ "+rand(15,40)+"分後";
   el.querySelector(".post-text").textContent=pick(DOUBT);
@@ -751,7 +750,7 @@ function spawnDoubt(thread,card){
 }
 function spawnBuzz(thread,card,type,line,badge){
   var el=document.createElement("article"); el.className="reply doubt mob";
-  el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#A41623"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#C97A28"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent=type.name;
   el.querySelector(".badge").textContent=badge;
   el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ たった今";
@@ -844,7 +843,7 @@ function resolveCritic(choice,thread,card,result){
 }
 function spawnCritic(thread,card,line,badge){
   var el=document.createElement("article"); el.className="reply doubt mob";
-  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#8A7A68">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#8A7A68"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#5A6E84">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#5A6E84"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent="通りすがりの一般人";
   el.querySelector(".badge").textContent=badge;
   el.querySelector(".handle").textContent="@passerby_"+rand(100,999)+" ・ たった今";
