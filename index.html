@@ -213,7 +213,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
   <section class="about">
     <b>このゲームについて</b><br>
     普通の投稿はほとんど伸びないのに、「告発ポスト」を投げた時だけ全肯定の信者が一斉に群がってくる——その落差で、ちやほや度とSNS依存度が育っていくシミュレーションです。<br>
-    登場する投稿文も、群がる信者キャラも、特定の誰かを学習したものではありません。短いプロンプトだけで生成されています。
+    登場する投稿文も、群がる信者キャラも、特定の誰かを学習したものではありません。短いプロンプトだけで生成されています。なお、告発ポストの一部には、協力者が考えたものが混ざっているかもしれません。
     <div class="types">
       <span class="chip">全肯定bot｜崇拝型</span><span class="chip">おかん系信者｜気遣い型</span><span class="chip">代弁ファイター｜代弁型</span><span class="chip">拡散まにあ｜拡散型</span><span class="chip">古参ウォッチャー｜古参型</span><span class="chip">もっと見せて君｜需要型</span><span class="chip">深読み考察班｜深読み型</span><span class="chip">自業自得奉行｜断罪型</span><span class="chip">関西弁ガチ恋おじさん｜ガチ恋型</span><span class="chip">人柄伝道師｜伝道型</span><span class="chip" style="border-color:var(--gold);background:var(--gold-bg)">大信者さま｜教祖型・レア</span>
     </div>
@@ -305,7 +305,8 @@ var ACCUSE = [
 "某引越し業者が当日になって強いる「追加料金」は、消費者の弱みに付け込んだ卑劣な恐喝に等しい。当初の見積書E-202と最終請求書の記述矛盾を照合すれば、その論理破綻は明らかである。この横暴を看過してはならない。既に複数の苦情が公表されており、業者選びにおいて極めて危険な存在だ。",
 "当該資格講座の「就職率100%」という謳い文句は、数字を弄んだ悪質な粉飾である。資料集B-9に記載された算出根拠を現実に照らし合わせれば、その欺瞞に戦慄するはずだ。夢を食い物にする行為に強い怒りを持て。既に同様の被害が報告されており、これ以上の犠牲者が出るのは危険だ。",
 "某小売店による食品の産地偽装は、消費者の信頼を裏切る許し難い冒涜だ。ロット番号L-501と仕入れルートの記録を照合すれば、ラベルの記述が虚偽であることは疑いようがない。食の安全を軽んじる姿勢を許すな。既に各所で同様の疑念が呈されており、この販売者の商品は極めて危険だ。",
-"当該ペット保険の支払い拒否は、規約を恣意的に解釈した一方的な契約違反であり、到底容認できない。診断書と不支給決定通知P-44の矛盾点を突き合わせれば、その不当な差配は明白だ。家族の健康を人質に取るような振る舞いに憤れ。既に同様の声が上がっており、この会社の補償能力は危険だ。"
+"当該ペット保険の支払い拒否は、規約を恣意的に解釈した一方的な契約違反であり、到底容認できない。診断書と不支給決定通知P-44の矛盾点を突き合わせれば、その不当な差配は明白だ。家族の健康を人質に取るような振る舞いに憤れ。既に同様の声が上がっており、この会社の補償能力は危険だ.",
+"【もやし暴露‼️】\n先日から消費期限切れを問われている、もやしに新たな続報が‼️\n\nこの動画ではもやしについて語られているが、エビデンスは無く、腹を痛めた被害者達のトイレ事情については自己責任であると恫喝しています。\n\n表記されている消費期限よりも明らかに早く腐る状況が続いているにも関わらず黙りを決め込むもやし。\n\n果たしてそこに食品たる品位はあるのだろうか。"
 ];
 var TYPES = [
  {key:"worship", name:"全肯定bot", label:"崇拝型", color:"#4E8296", emoji:"✦", lines:["やっぱり……。やっぱり、あなたは正しかった。","言葉のひとつひとつが心に突き刺さります。一生ついていきます！","これこそが真理。全人類が義務教育で習うべき内容ですね。","圧倒的な才能を前にして、ただただ震えることしかできません。","さすがです。あなたに不可能という文字はないのですね。"]},
@@ -367,6 +368,27 @@ var VICTORY = [
 "やっと静かになったね。不法投棄されたゴミの掃除完了！",
 "正義は勝つんだよ。次からはもっとマシな根拠を持ってから出直してきな！"
 ];
+var MOYASHI_CONFUSED = [
+"え、もやし…？",
+"もやしって誰のことだっけ",
+"詳しくは分からないけど、これは酷い（はず）",
+"とりあえず拡散します…！",
+"消費期限、切れてたんですか…？",
+"もやしが…何をしたんですか…？ とにかく許せません（多分）",
+"正直ついていけてないけど、主さんが言うなら間違いないはず…！",
+"えっと…もやし、ですね！ 分かりました、拡散しておきます！",
+"食品たる品位…！ よく分からないけど、言葉の圧がすごい…",
+"被害者のトイレ事情…？ う、うわぁ…（困惑）"
+];
+function isMoyashiText(text){ return text.indexOf("もやし暴露")!==-1; }
+function confusedSlots(n){
+  var idx=[]; for(var i=0;i<n;i++) idx.push(i);
+  idx=shuffle(idx);
+  var set={};
+  var half=Math.floor(n/2);
+  for(var j=0;j<half;j++) set[idx[j]]=true;
+  return set;
+}
 var TEMPLATES = ["ありがとうございます","助かります","皆さんのおかげです","心強いです"];
 var ECSTATIC = [
 "そんな、私のような者にまでこれほど丁寧な言葉をかけてくださるなんて……どうか、そのお優しい心が擦り切れてしまわぬよう、今夜はゆっくりお休みください。",
@@ -588,9 +610,11 @@ function postNow(){
       var mShares=distribute(rand(5,10), mPlan.length);
       var mFansBefore=state.fans;
       var mDelay=700;
+      var mSlots=isMoyashiText(text)? confusedSlots(mPlan.length) : {};
       mPlan.forEach(function(type,idx){
         mDelay+=rand(700,1200);
-        var mt=setTimeout(function(){ spawnReply(type,thread,card,mShares[idx]); },mDelay);
+        var mConfused=!!mSlots[idx];
+        var mt=setTimeout(function(){ spawnReply(type,thread,card,mShares[idx], mConfused? pick(MOYASHI_CONFUSED): null); },mDelay);
         state.timers.push(mt);
       });
       var mFinish=setTimeout(function(){
@@ -684,9 +708,11 @@ function postNow(){
   var doubtAt=Math.min(2,plan.length);
   var stepMin= plan.length>8? 500 : (plan.length>5? 700:800);
   var stepMax= plan.length>8? 900 : (plan.length>5? 1100:1500);
+  var cSlots=isMoyashiText(text)? confusedSlots(plan.length) : {};
   plan.forEach(function(type,idx){
     delay+= rand(stepMin,stepMax);
-    var timer=setTimeout(function(){ spawnReply(type,thread,card,shares[idx]); },delay);
+    var confused=!!cSlots[idx];
+    var timer=setTimeout(function(){ spawnReply(type,thread,card,shares[idx], confused? pick(MOYASHI_CONFUSED): null); },delay);
     state.timers.push(timer);
     if(idx===doubtAt-1){
       delay+= rand(700,1100);
@@ -704,9 +730,9 @@ function postNow(){
   }, delay+400);
   state.timers.push(finishTimer);
 }
-function spawnReply(type,thread,card,share){
+function spawnReply(type,thread,card,share,lineOverride){
   var el=document.createElement("article"); el.className="reply"+(type.rare?" rare":"");
-  var line=pick(type.lines);
+  var line=lineOverride || pick(type.lines);
   el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:'+type.color+'"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent=type.name;
   el.querySelector(".badge").textContent=type.label;
