@@ -634,7 +634,7 @@ function postNow(){
     state.posting=false;
     $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
     if(checkMeterEndings()) return;
-    if(state.accusePosts>=5){ showEnding("legal"); return; }
+    if(state.accusePosts>=4){ showEnding("legal"); return; }
     if(state.accusePosts===1) toast("味をしめた…！ 告発すると人が集まる");
     else toast("投稿完了！ "+(state.fans-fansBefore)+"人の信者が集まったよ");
   }, delay+400);
