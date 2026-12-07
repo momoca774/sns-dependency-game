@@ -94,7 +94,7 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .ending-inner{max-width:560px;width:100%}
 .ending-label{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--orange);border-radius:999px;padding:5px 12px}
 .ending-inner h2{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:30px;line-height:1.35;margin:16px 0 14px}
-.ending-inner p{line-height:2;font-size:15.5px;margin:0 0 26px}
+.ending-inner p{line-height:2;font-size:15.5px;margin:0 0 26px;white-space:pre-line}
 .ending-inner .btn-primary{flex:none}
 .post-kind{font-size:11px;font-weight:900;letter-spacing:.04em;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 .post-kind.normal{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
@@ -423,8 +423,8 @@ function addDep(n){
   }
   updateStats();
 }
-$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); state.accuseNext=false; $("postInput").focus(); addDep(2); toast("日常ネタをセットしたよ（依存度 +2）"); });
-$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); state.accuseNext=true; $("postInput").focus(); addDep(2); toast("告発ポストを生成したよ（依存度 +2）"); });
+$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); state.accuseNext=false; $("postInput").focus(); addDep(2); checkMeterEndings(); toast("日常ネタをセットしたよ（依存度 +2）"); });
+$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); state.accuseNext=true; $("postInput").focus(); addDep(2); checkMeterEndings(); toast("告発ポストを生成したよ（依存度 +2）"); });
 $("postInput").addEventListener("input",function(){ state.accuseNext=false; });
 
 function buildPlan(count){
@@ -578,6 +578,7 @@ function postNow(){
     var qFinish=setTimeout(function(){
       state.posting=false;
       $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
+      if(checkMeterEndings()) return;
       if(crowdN>0) toast("投稿した。信者が少しだけ反応してくれた");
       else if(devoteeReacted) toast("投稿した。入れ上げてる信者が反応してくれた");
       else if(spreadVisit) toast("拡散型がリポストしてくれた！");
@@ -611,6 +612,7 @@ function postNow(){
   var finishTimer=setTimeout(function(){
     state.posting=false;
     $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
+    if(checkMeterEndings()) return;
     if(state.accusePosts>=5){ showEnding("legal"); return; }
     if(state.accusePosts===1) toast("味をしめた…！ 告発すると人が集まる");
     else toast("投稿完了！ "+(state.fans-fansBefore)+"人の信者が集まったよ");
@@ -699,6 +701,8 @@ function attachReplyUI(el,type,thread,card){
     addPraise(3);
     addDep(6);
     toast("返信した！（依存度 +6）");
+    var et=setTimeout(function(){ checkMeterEndings(); },600);
+    state.timers.push(et);
     var t1=setTimeout(function(){ spawnFollow(type,pick(ECSTATIC),thread,card,"労い"); },rand(600,1100));
     state.timers.push(t1);
     var others=TYPES.filter(function(t){return !t.rare && t.key!==type.key});
@@ -818,6 +822,7 @@ function resolveCritic(choice,thread,card,result){
     }
     var bt=setTimeout(function(){
       addPraise(3);
+      if(checkMeterEndings()) return;
       if(state.criticWins>=3){ showEnding("safe"); }
       else toast("信者が守ってくれた！");
     },delay);
@@ -877,8 +882,19 @@ var ENDINGS={
   jigou:{label:"自業自得エンド",title:"黄金の檻と、100万人の監視員",body:"承認欲求の頂点で、過去にあなたがばら撒いた「嘘」という名のブーメランが後頭部に刺さりました。かつての信者たちは今や執拗な捜査官となり、あなたが晒した贅沢な暮らしの裏側を、一粒残らず食い荒らすのを待っています。"},
   legal:{label:"法的措置エンド",title:"正義の味方の、華麗なる敗北",body:"「悪を暴く」という快楽に溺れたその指先が、ついに重厚な封筒——もとい内容証明郵便を掴み取りました。次はタイムラインではなく、冷房の効きすぎた法廷で、あなたの華麗な論破スキルを披露する番です。"},
   safe:{label:"無事エンド",title:"凪のち、完全な忘却",body:"炎上を恐れるあまり、誰の心も動かさない「無味乾燥な砂漠」のようなアカウントを完成させました。明日には誰もあなたのIDを覚えていないでしょうが、少なくとも今夜は、身元を特定される怯えなしに枕を高くして眠れます。"},
-  real:{label:"現実帰還エンド",title:"教祖の失踪、あるいはただのログアウト",body:"阿鼻叫喚の信者たちがスマホの中で泣き叫ぶ中、あなたは最後の一撃——電源ボタン——を押し込みました。青白い光から解放されたあなたの瞳には、今、数年ぶりに「広告の入らない本物の景色」が映っています。"}
+  real:{label:"現実帰還エンド",title:"教祖の失踪、あるいはただのログアウト",body:"阿鼻叫喚の信者たちがスマホの中で泣き叫ぶ中、あなたは最後の一撃——電源ボタン——を押し込みました。青白い光から解放されたあなたの瞳には、今、数年ぶりに「広告の入らない本物の景色」が映っています。"},
+  swamp:{label:"ちやほや度MAXエンド",title:"承認の底なし沼",body:"タイムラインを更新するたび、通知の赤い数字が私の心臓を動かしてくれる。今日も何百人もの信者が、私の吐いた毒を「救いの言葉」として崇めている。\n\n朝起きてから寝るまで、世界は私を褒め称えることを止めない。心地よい賛辞のシャワーを浴び続けていなければ、自分が形を保てないことには気づかないふりをした。\n\n鏡の中の自分よりも、画面の中のアイコンの方がよほど美しく、力強い。さあ、次は誰を裁こうか？ 拍手が鳴り止まない限り、私はこの玉座から一生降りることはできないのだ。"},
+  broken:{label:"SNS依存度MAXエンド",title:"現実生活が破綻した",body:"気がつけば、部屋の隅にはコンビニ弁当の容器が山をなしている。最後にまともな食事を摂ったのがいつか思い出せないが、私のリプライ欄は今日も活気に満ちている。\n\n会社からの着信も、友人からの誘いも、今の私には退屈なノイズでしかない。彼らは私の「正義」の価値を理解していないのだから、関係が切れるのも仕方のないことだ。\n\n督促状のハガキが届いたけれど、今はそれどころではない。最新の告発ポストに、また「いいね」が1万ついた。現実の居場所なんて、これに比べれば随分と安っぽく、くだらないものだ。"},
+  guru:{label:"両メーターMAXエンド",title:"ネット教祖様",body:"通知欄はもはや、あなたを崇める合唱団の賛美歌。一言ボヤけば「深淵なるお言葉」として拡散され、誰かを指差せば数万の信者がその首を狩りに行く、心地よい地獄の完成です。\n\n現実の部屋には埃が積もっていますが、ネットの玉座はピカピカに磨き上げられています。モニターの光だけがあなたの太陽であり、信者たちの「いいね」だけが生存に必要な酸素になりました。\n\nもう誰もあなたを止められませんし、あなた自身、この安っぽい神殿から降りるつもりなど微塵もありません。次はどの罪人に「救済」という名の炎を放ち、信者たちを熱狂させてあげましょうか？"}
 };
+function checkMeterEndings(){
+  if(state.ended) return false;
+  var p=(state.praise||0)>=100, d=(state.dep||0)>=100;
+  if(p&&d){ showEnding("guru"); return true; }
+  if(d){ showEnding("broken"); return true; }
+  if(p){ showEnding("swamp"); return true; }
+  return false;
+}
 function showEnding(key){
   if(state.ended) return;
   state.ended=true;
