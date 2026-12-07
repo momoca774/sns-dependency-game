@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>SNS依存育成ゲーム</title>
@@ -20,9 +20,9 @@
   :root{ --bg:#1E1912; --bg2:#241E14; --card:#2C251A; --card2:#332B1D; --ink:#FFF6E6; --muted:#C9B99A; --line:#4A3E2A; --shadow:0 8px 24px rgba(0,0,0,.35); --gold-bg:#3D3312; }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button{font-family:inherit;cursor:pointer;min-height:44px}
+button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
 .wrap{max-width:680px;margin:0 auto;padding:16px 14px 40px}
 .hero{padding:22px 6px 6px;text-align:left}
 .hero h1{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:34px;line-height:1.1;margin:0;letter-spacing:.02em}
@@ -76,10 +76,26 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .tpl{border:1.5px solid var(--orange);color:var(--orange-d);background:var(--card);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;min-height:32px}
 @media (prefers-color-scheme: dark){ .tpl{color:#FF9E73} }
 .reply-form{display:flex;gap:6px}
-.reply-input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink);font-family:inherit}
+.reply-input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink);font-family:inherit}
 .reply-input:focus{outline:2px solid var(--orange);outline-offset:1px}
 .reply-send{background:var(--orange);color:#fff;border:1.5px solid var(--orange-d);border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;flex:0 0 auto}
 .reply.yours{border-color:var(--orange)}
+.choice-box{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.choice-box p{margin:0 0 8px;font-size:13px;font-weight:800}
+.choice-grid{display:flex;flex-wrap:wrap;gap:6px}
+.choice-btn{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:12.5px;min-height:38px}
+.choice-btn:disabled{opacity:.5;cursor:default}
+.choice-btn.chosen{border-color:var(--orange);color:var(--orange-d);background:var(--gold-bg)}
+.choice-result{font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:700;line-height:1.6}
+.reset-small{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;text-decoration:underline;min-height:36px;padding:6px 10px}
+.putphone{position:fixed;right:14px;bottom:14px;z-index:30;background:var(--ink);color:var(--bg);border:none;border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;box-shadow:var(--shadow);min-height:44px}
+.ending{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto}
+.ending[hidden]{display:none}
+.ending-inner{max-width:560px;width:100%}
+.ending-label{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#fff;background:var(--orange);border-radius:999px;padding:5px 12px}
+.ending-inner h2{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:30px;line-height:1.35;margin:16px 0 14px}
+.ending-inner p{line-height:2;font-size:15.5px;margin:0 0 26px}
+.ending-inner .btn-primary{flex:none}
 .reply.mob{margin-left:54px}
 @media(max-width:520px){ .reply.mob{margin-left:34px} .stamp{font-size:25px;top:56px;right:10px} }
 .post-head{display:flex;gap:10px;align-items:center}
@@ -115,7 +131,7 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--card2);padding:6px 8px;border-radius:999px}
 footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7;padding:0 8px}
-.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:18px;background:#2B2118;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:74px;background:#2B2118;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:520px){ .stats{grid-template-columns:1fr 1fr} .meters{grid-template-columns:1fr} .hero h1{font-size:30px} .btn{flex:1;justify-content:center} .btn-primary{flex:1 1 100%;order:-1} }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
@@ -144,7 +160,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
     <div class="meter-wrap">
       <div class="meter-head"><span>SNS依存度</span><em id="depPct" class="dep-em">0%</em></div>
       <div class="meter"><div class="meter-fill dep" id="depFill"></div></div>
-      <div class="meter-note"><b id="depStage">まだ余裕</b> — 投稿・返信・生成ボタンを使うたび、あなたの行動そのもので上がっていく。</div>
+      <div class="meter-note"><b id="depStage">まだ余裕</b> — 信者への返信 +4／再投稿 +5／初回投稿 +3／生成ボタン +1</div>
     </div>
   </div>
 
@@ -166,12 +182,12 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
   </main>
 
   <div class="reset-wrap" id="resetWrap">
-    <button class="btn" id="resetBtn" style="background:var(--ink);color:var(--bg);padding:12px 22px">↺ もう一度投稿する（リセット）</button>
+    <button class="reset-small" id="resetBtn">↺ 最初からやり直す（全リセット）</button>
   </div>
 
   <section class="about">
     <b>このゲームについて</b><br>
-    投稿1件につき、信者は6〜9人ランダムで集まります。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度が100%になると、あなたの投稿に大きな赤い「自業自得」スタンプが押されます。SNS依存度は別軸で、投稿する（+15）・信者へ返信する（+8）・「告発ポスト生成」や「おまかせ」を使う（+3）といった、あなたの行動そのもので上がっていきます。たまに「通りすがりの一般人」が疑問リプを付けることもありますが、信者たちがスレッドに群がって、叩いたり諭したりして追い払ってくれます。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が大きく上がり（依存度も+8）、相手の信者が労いや評価の追加返信をくれます（他の信者の便乗つき）。
+    投稿1件につき、信者は6〜9人ランダムで集まります。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度は1回の投稿では満タンになりません。1回の投稿の群がりで上がるのは合計+12〜15程度で、投稿と返信を何度も重ねて100%に届いた時にだけ、あなたの投稿に大きな赤い「自業自得」スタンプが押されます。投稿はリセットなしで何度でも重ねられ、メーターとカウンターは持ち越されます（最初からやり直す時だけ全リセット）。SNS依存度は別軸で、配点は初回投稿+3／再投稿+5／信者への返信+4／「告発ポスト生成」や「おまかせ」の使用+1です。エンディングは4種類（自業自得／法的措置／無事／現実帰還）あり、告発ポストでの投稿が通算5回、批判者への対応成功が通算5回でも分岐します。画面右下の「スマホを置く」ボタンで、いつでも現実帰還エンドに行けます。2回目の投稿以降、たまに「通りすがりの一般人」が疑問リプ（批判）を付けると、対応を選ぶボタンが出ます（丁寧に返す／無視する／信者に任せる／煽り返す）。ちやほや度が60%以上なら信者が群がって批判者を追い払い、撤退させてくれますが、60%未満だと批判者の増援が来て、ちやほや度が下がったり信者が1人去ったりすることもあります。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が+3され（依存度も+4）、相手の信者が労いや評価の追加返信をくれます（他の信者の便乗つき）。
     <div class="types">
       <span class="chip">全肯定bot｜崇拝型</span><span class="chip">おかん系信者｜気遣い型</span><span class="chip">代弁ファイター｜代弁型</span><span class="chip">拡散まにあ｜拡散型</span><span class="chip">古参ウォッチャー｜古参型</span><span class="chip">もっと見せて君｜需要型</span><span class="chip">深読み考察班｜深読み型</span><span class="chip">自業自得奉行｜断罪型</span><span class="chip">関西弁ガチ恋おじさん｜ガチ恋型</span><span class="chip" style="border-color:var(--gold);background:var(--gold-bg)">大信者さま｜教祖型・レア</span>
     </div>
@@ -213,6 +229,15 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
     このゲームの投稿も信者も、特定の誰かを学習したものではありません。短いプロンプトだけで生成されています。<br>
     登場する人物・団体はすべて架空です。
   </footer>
+</div>
+<button class="putphone" id="putPhoneBtn" type="button">スマホを置く</button>
+<div class="ending" id="ending" hidden>
+  <div class="ending-inner">
+    <span class="ending-label" id="endingLabel">エンディング</span>
+    <h2 id="endingTitle"></h2>
+    <p id="endingBody"></p>
+    <button class="btn btn-primary" id="endingResetBtn" type="button">最初からやり直す</button>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -290,6 +315,24 @@ var ADMONISH = [
 "まだ若いから分からないのかな。一度でも傷ついた経験があればそんなこと言えないはず。",
 "批判する前に、まずは主さんの過去の投稿を全部読んでから来てくださいね。"
 ];
+var RETREAT = [
+"すみません、そこまで深い意味はなかったんです。もう消えますね。",
+"うわっ、通知が止まらない……。私の勘違いだったみたいです、失礼しました。",
+"別に喧嘩を売るつもりじゃなかったんだ。これ以上はもういいよ。",
+"そんなに一斉に叩かなくても。わかりました、私が間違ってました。"
+];
+var REINFORCE = [
+"信者が必死すぎて笑える。火消しに躍起になるってことは、図星ってことだろ？",
+"擁護の声がスカスカすぎるんだよ。結局、肝心な疑惑には誰も答えてないじゃん。",
+"盲目的なファンが囲ってる間に、どんどんボロが出てきてるぞ。見苦しいなあ。",
+"お、援護射撃か？でもその程度のガバガバな論理じゃ、この炎上は防ぎきれないぜ。"
+];
+var VICTORY = [
+"捨て台詞吐いて逃げるとか、最高にダサいな！二度と絡んでくるなよ。",
+"はい論破。適当な難癖つけて荒らそうとしても、私たちの絆は壊せないから。",
+"やっと静かになったね。不法投棄されたゴミの掃除完了！",
+"正義は勝つんだよ。次からはもっとマシな根拠を持ってから出直してきな！"
+];
 var TEMPLATES = ["ありがとうございます","助かります","皆さんのおかげです","心強いです"];
 var ECSTATIC = [
 "そんな、私のような者にまでこれほど丁寧な言葉をかけてくださるなんて……どうか、そのお優しい心が擦り切れてしまわぬよう、今夜はゆっくりお休みください。",
@@ -308,7 +351,7 @@ var BINJOU = [
 "便乗で恐縮ですが、私からも全力で感謝を！主さんはやっぱり別格です！",
 "この空気、最高すぎる…！主さんと信者の絆は永遠ですね！"
 ];
-var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0,dep:0,depMax:false};
+var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,stamped:false,dep:0,depMax:false,accusePosts:0,criticWins:0,ended:false,accuseNext:false};
 var $=function(id){return document.getElementById(id)};
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
@@ -319,18 +362,23 @@ function updateStats(){
   $("rpCount").textContent=state.rps.toLocaleString();
   $("fanCount").textContent=state.fans;
   $("postCount").textContent=state.posts;
-  var pct=state.totalPlanned? Math.round(state.done/state.totalPlanned*100):0;
-  pct=Math.min(100, pct + (state.bonus||0));
+  var pct=Math.max(0,Math.min(100,Math.round((state.praise||0)/3)));
   $("meterFill").style.width=pct+"%";
   $("meterPct").textContent=pct+"%";
-  if(pct>=100){ var stEl=document.querySelector(".post-card .stamp"); if(stEl) stEl.classList.add("show"); }
+  if(pct>=100 && !state.stamped){
+    state.stamped=true;
+    var stamps=document.querySelectorAll(".post-card .stamp");
+    if(stamps.length) stamps[0].classList.add("show");
+    var et=setTimeout(function(){ showEnding("jigou"); },1600);
+    state.timers.push(et);
+  }
   var note=$("meterNote");
   if(pct===0) note.textContent="まだ誰も来ていない。投稿すると信者が集まってくるよ。";
   else if(pct<40) note.textContent="信者が集まり始めた…ざわ…ざわ…";
   else if(pct<80) note.textContent="リプ欄が承認と称賛で埋まってきた！";
   else if(pct<100) note.textContent="あと少しでちやほや度MAX！";
   else note.textContent="ちやほや度MAX！ 承認のシャワーに溺れている…。";
-  var dep=Math.min(100,state.dep||0);
+  var dep=Math.max(0,Math.min(100,Math.round((state.dep||0)/3)));
   $("depFill").style.width=dep+"%";
   $("depPct").textContent=dep+"%";
   $("depStage").textContent=depStageLabel(dep);
@@ -342,16 +390,28 @@ function depStageLabel(p){
   if(p>=25) return "ちょっと依存";
   return "まだ余裕";
 }
+function addPraise(n){
+  state.praise=Math.max(0,Math.min(300,(state.praise||0)+n));
+  updateStats();
+}
+function syncMeta(card){
+  if(!card||!card._meta) return;
+  var ml=card.querySelector(".m-like"), mr=card.querySelector(".m-rp"), mrep=card.querySelector(".m-reply");
+  if(ml) ml.textContent=card._meta.like.toLocaleString();
+  if(mr) mr.textContent=card._meta.rp.toLocaleString();
+  if(mrep) mrep.textContent=card._meta.rep;
+}
 function addDep(n){
-  state.dep=Math.min(100,(state.dep||0)+n);
-  if(state.dep>=100 && !state.depMax){
+  state.dep=Math.min(300,(state.dep||0)+n);
+  if(state.dep>=300 && !state.depMax){
     state.depMax=true;
     setTimeout(function(){ toast("もうSNSなしではいられない…！"); },350);
   }
   updateStats();
 }
-$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); $("postInput").focus(); addDep(3); toast("日常ネタをセットしたよ（依存度 +3）"); });
-$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); $("postInput").focus(); addDep(3); toast("告発ポストを生成したよ（依存度 +3）"); });
+$("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DAILY); state.accuseNext=false; $("postInput").focus(); addDep(1); toast("日常ネタをセットしたよ（依存度 +1）"); });
+$("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); state.accuseNext=true; $("postInput").focus(); addDep(1); toast("告発ポストを生成したよ（依存度 +1）"); });
+$("postInput").addEventListener("input",function(){ state.accuseNext=false; });
 
 function buildPlan(){
   var count=rand(6,9);
@@ -365,56 +425,61 @@ function buildPlan(){
   // avoid exact duplicate consecutive type+line handled later; shuffle a bit but keep order random
   return plan;
 }
+function distribute(total,n){
+  var arr=[]; var base=Math.floor(total/n); var rem=total-base*n;
+  for(var i=0;i<n;i++) arr.push(base);
+  var order=shuffle(arr.map(function(_,i){return i}));
+  for(var r=0;r<rem;r++) arr[order[r]]++;
+  return arr;
+}
 function postNow(){
   if(state.posting) return;
   var text=$("postInput").value.trim();
   if(!text) text=pick(DAILY);
   state.posting=true;
-  state.posts++; state.totalPlanned=0; state.done=0; addDep(15);
+  state.posts++;
+  var isAccuse=!!state.accuseNext; state.accuseNext=false;
+  if(isAccuse) state.accusePosts++;
+  addDep(state.posts>=2? 5:3);
   $("postBtn").disabled=true; $("postBtn").textContent="信者が集まっています…";
-  $("emptyState").style.display="none";
-  $("resetWrap").classList.remove("show");
+  var emptyEl=$("emptyState"); if(emptyEl) emptyEl.style.display="none";
+  $("resetWrap").classList.add("show");
   var timeline=$("timeline");
-  // clear previous
-  timeline.querySelectorAll(".post-card,.reply").forEach(function(n){n.remove()});
-  state.likes=0; state.rps=0; state.fans=0;
+  var thread=document.createElement("div"); thread.className="thread";
   var card=document.createElement("article"); card.className="post-card";
   card.innerHTML='<div class="stamp" aria-hidden="true">自業自得</div><div class="post-head"><div class="avatar you-av">あ</div><div><div class="name">あなた</div><div class="handle">@you ・ たった今</div></div></div><p class="post-text"></p><div class="post-meta"><span>♥ <b class="m-like">0</b> いいね</span><span>↻ <b class="m-rp">0</b> リポスト</span><span>💬 <b class="m-reply">0</b> 返信</span></div>';
   card.querySelector(".post-text").textContent=text;
-  timeline.appendChild(card);
+  card._meta={like:0,rp:0,rep:0};
+  thread.appendChild(card);
+  timeline.insertBefore(thread, timeline.firstChild);
+  $("postInput").value="";
   var plan=buildPlan();
-  state.totalPlanned=plan.length;
+  var shares=distribute(rand(12,15), plan.length);
   updateStats();
+  var fansBefore=state.fans;
   var delay=700;
-  var doubtAt=(plan.length>=5 && Math.random()<0.6)? 3 : -1;
+  var doubtAt=(state.posts>=2 && plan.length>=5 && Math.random()<0.6)? 3 : -1;
   plan.forEach(function(type,idx){
     delay+= rand(800,1500);
-    var timer=setTimeout(function(){ spawnReply(type,card,idx,plan.length); },delay);
+    var timer=setTimeout(function(){ spawnReply(type,thread,card,shares[idx]); },delay);
     state.timers.push(timer);
     if(idx===doubtAt-1){
       delay+= rand(700,1100);
-      var dt=setTimeout(function(){ spawnDoubt(card); },delay);
+      var dt=setTimeout(function(){ spawnDoubt(thread,card); },delay);
       state.timers.push(dt);
-      var mobCount=rand(2,4);
-      for(var m=0;m<mobCount;m++){
-        delay+= rand(500,900);
-        var mt=setTimeout((function(){ return function(){ spawnMob(card); }; })(),delay);
-        state.timers.push(mt);
-      }
     }
   });
   // finish timer
   var finishTimer=setTimeout(function(){
     state.posting=false;
-    var st=card.querySelector(".stamp"); if(st) st.classList.add("show");
     $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
-    $("resetWrap").classList.add("show");
-    toast("投稿完了！ "+state.fans+"人の信者が集まったよ");
+    if(isAccuse && state.accusePosts>=5){ showEnding("legal"); return; }
+    if(state.posts===1) toast("味をしめた…！ もう一度投稿してみよう");
+    else toast("投稿完了！ "+(state.fans-fansBefore)+"人の信者が集まったよ");
   }, delay+400);
   state.timers.push(finishTimer);
 }
-function spawnReply(type,card,idx,total){
-  var timeline=$("timeline");
+function spawnReply(type,thread,card,share){
   var el=document.createElement("article"); el.className="reply"+(type.rare?" rare":"");
   var line=pick(type.lines);
   el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:'+type.color+'"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
@@ -422,43 +487,38 @@ function spawnReply(type,card,idx,total){
   el.querySelector(".badge").textContent=type.label;
   el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ "+rand(1,14)+"分後";
   el.querySelector(".post-text").textContent=line;
-  attachReplyUI(el,type,card);
-  timeline.appendChild(el);
+  attachReplyUI(el,type,thread,card);
+  thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
-  state.fans++; state.done++;
-  state.likes+= type.rare? rand(40,90) : rand(3,22);
-  state.rps+= type.key==="spread"? rand(18,45) : (type.rare? rand(20,50): rand(0,8));
+  state.fans++;
+  var lk= type.rare? rand(40,90) : rand(3,22);
+  var rp= type.key==="spread"? rand(18,45) : (type.rare? rand(20,50): rand(0,8));
+  state.likes+=lk; state.rps+=rp;
+  card._meta.like+=lk; card._meta.rp+=rp; card._meta.rep++;
   if(type.rare){
     var b=$("rareBanner"); b.classList.add("show");
     setTimeout(function(){b.classList.remove("show")},2600);
   }
-  // update post meta
-  var ml=card.querySelector(".m-like"), mr=card.querySelector(".m-rp"), mrep=card.querySelector(".m-reply");
-  if(ml) ml.textContent=state.likes.toLocaleString();
-  if(mr) mr.textContent=state.rps.toLocaleString();
-  if(mrep) mrep.textContent=state.fans;
-  updateStats();
+  syncMeta(card);
+  addPraise(share||0);
 }
-function spawnFollow(type,line,card,badgeText){
-  var timeline=$("timeline");
+function spawnFollow(type,line,thread,card,badgeText){
   var el=document.createElement("article"); el.className="reply mob";
   el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:'+type.color+'"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent=type.name;
   el.querySelector(".badge").textContent=badgeText;
   el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ たった今";
   el.querySelector(".post-text").textContent=line;
-  timeline.appendChild(el);
+  thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
   state.fans++;
-  state.likes+= rand(3,15);
-  state.rps+= rand(0,5);
-  var ml=card.querySelector(".m-like"), mr=card.querySelector(".m-rp"), mrep=card.querySelector(".m-reply");
-  if(ml) ml.textContent=state.likes.toLocaleString();
-  if(mr) mr.textContent=state.rps.toLocaleString();
-  if(mrep) mrep.textContent=state.fans;
+  var lk=rand(3,15), rp=rand(0,5);
+  state.likes+=lk; state.rps+=rp;
+  card._meta.like+=lk; card._meta.rp+=rp; card._meta.rep++;
+  syncMeta(card);
   updateStats();
 }
-function attachReplyUI(el,type,card){
+function attachReplyUI(el,type,thread,card){
   var actions=document.createElement("div"); actions.className="reply-actions";
   var btn=document.createElement("button"); btn.type="button"; btn.className="reply-btn"; btn.textContent="↩ 返信する";
   var box=document.createElement("div"); box.className="reply-box";
@@ -479,21 +539,20 @@ function attachReplyUI(el,type,card){
     var text=input.value.trim() || pick(TEMPLATES);
     btn.disabled=true; btn.textContent="返信した ✓";
     box.classList.remove("open");
-    var timeline=$("timeline");
     var mine=document.createElement("article"); mine.className="reply mob yours";
     mine.innerHTML='<div class="post-head"><div class="avatar you-av">あ</div><div><div class="name">あなた</div><div class="handle">@you ・ たった今</div></div></div><p class="post-text"></p>';
     mine.querySelector(".post-text").textContent=text;
-    timeline.appendChild(mine);
+    thread.appendChild(mine);
     mine.scrollIntoView({behavior:"smooth",block:"nearest"});
-    state.bonus=(state.bonus||0)+12;
-    addDep(8);
-    updateStats();
-    toast("返信した！ ちやほや度アップ＆依存度 +8");
-    var t1=setTimeout(function(){ spawnFollow(type,pick(ECSTATIC),card,"大喜び"); },rand(600,1100));
+    card._meta.rep++; syncMeta(card);
+    addPraise(3);
+    addDep(4);
+    toast("返信した！ ちやほや度 +3＆依存度 +4");
+    var t1=setTimeout(function(){ spawnFollow(type,pick(ECSTATIC),thread,card,"労い"); },rand(600,1100));
     state.timers.push(t1);
     var others=TYPES.filter(function(t){return !t.rare && t.key!==type.key});
     var other=pick(others);
-    var t2=setTimeout(function(){ spawnFollow(other,pick(BINJOU),card,"便乗"); },rand(1400,2100));
+    var t2=setTimeout(function(){ spawnFollow(other,pick(BINJOU),thread,card,"便乗"); },rand(1400,2100));
     state.timers.push(t2);
   }
   box.querySelector(".reply-send").addEventListener("click",doSend);
@@ -502,50 +561,164 @@ function attachReplyUI(el,type,card){
   el.appendChild(actions);
   el.appendChild(box);
 }
-function spawnDoubt(card){
-  var timeline=$("timeline");
+function spawnDoubt(thread,card){
   var el=document.createElement("article"); el.className="reply doubt";
   el.innerHTML='<div class="post-head"><div class="avatar" style="background:#8A7A68">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#8A7A68">疑問リプ</span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent="通りすがりの一般人";
   el.querySelector(".handle").textContent="@passerby_"+rand(100,999)+" ・ "+rand(15,40)+"分後";
   el.querySelector(".post-text").textContent=pick(DOUBT);
-  timeline.appendChild(el);
+  card._meta.rep++; syncMeta(card);
+  var box=document.createElement("div"); box.className="choice-box";
+  var cap=document.createElement("p"); cap.textContent="批判リプが付いた！ どう対応する？";
+  box.appendChild(cap);
+  var grid=document.createElement("div"); grid.className="choice-grid";
+  var result=document.createElement("div"); result.className="choice-result";
+  var choices=[
+    {k:"polite",label:"丁寧に返す"},
+    {k:"ignore",label:"無視する"},
+    {k:"delegate",label:"信者に任せる"},
+    {k:"provoke",label:"煽り返す"}
+  ];
+  choices.forEach(function(c){
+    var b=document.createElement("button"); b.type="button"; b.className="choice-btn"; b.textContent=c.label;
+    b.addEventListener("click",function(){
+      grid.querySelectorAll(".choice-btn").forEach(function(x){ x.disabled=true; });
+      b.classList.add("chosen");
+      resolveCritic(c.k,thread,card,result);
+    });
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+  box.appendChild(result);
+  el.appendChild(box);
+  thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function spawnMob(card){
+function resolveCritic(choice,thread,card,result){
+  var praiseAtChoice=state.praise||0;
+  var mod=0, note="";
+  if(choice==="polite"){
+    mod=30;
+    note="丁寧に返した。信者から労いの返信も付いた。";
+    var ft=setTimeout(function(){
+      var t=pick(TYPES.filter(function(x){return !x.rare}));
+      spawnFollow(t,pick(ECSTATIC),thread,card,"労い");
+    },800);
+    state.timers.push(ft);
+  } else if(choice==="delegate"){
+    if(state.fans>=5){ mod=30; note="信者の数が多い。任せて正解だったようだ。"; }
+    else note="信者に任せたが、数がまだ少ない…。";
+  } else if(choice==="provoke"){
+    note="煽り返した！ 成否はちやほや度しだい…。";
+  } else {
+    note="無視した。あとは信者しだい…。";
+  }
+  result.textContent=note;
+  var success=(praiseAtChoice+mod)>=180;
+  var delay=1000;
+  if(success){
+    state.criticWins++;
+    var mobCount=rand(2,4);
+    for(var m=0;m<mobCount;m++){
+      var mt=setTimeout(function(){ spawnMob(thread,card); },delay);
+      state.timers.push(mt); delay+=rand(500,900);
+    }
+    var rt=setTimeout(function(){ spawnCritic(thread,card,pick(RETREAT),"撤退"); },delay);
+    state.timers.push(rt); delay+=rand(700,1100);
+    var victories=(choice==="provoke")? 2:1;
+    for(var v=0;v<victories;v++){
+      var vt=setTimeout(function(){ spawnVictory(thread,card); },delay);
+      state.timers.push(vt); delay+=rand(500,900);
+    }
+    var bt=setTimeout(function(){
+      addPraise(2);
+      if(state.criticWins>=5){ showEnding("safe"); }
+      else toast("信者が守ってくれた！ ちやほや度 +2");
+    },delay);
+    state.timers.push(bt);
+  } else {
+    var reinf=rand(1,2)+((choice==="provoke")?1:0);
+    for(var r=0;r<reinf;r++){
+      var rt2=setTimeout(function(){ spawnCritic(thread,card,pick(REINFORCE),"増援"); },delay);
+      state.timers.push(rt2); delay+=rand(600,1000);
+    }
+    var bt2=setTimeout(function(){
+      addPraise(-4);
+      var left=false;
+      if(state.fans>0 && Math.random()<0.5){ state.fans--; left=true; updateStats(); }
+      toast(left? "批判者が増えた…信者が1人去ってしまった" : "批判者が増えた…ちやほや度 -4");
+    },delay);
+    state.timers.push(bt2);
+  }
+}
+function spawnCritic(thread,card,line,badge){
+  var el=document.createElement("article"); el.className="reply doubt mob";
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#8A7A68">？</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#8A7A68"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.querySelector(".rname").textContent="通りすがりの一般人";
+  el.querySelector(".badge").textContent=badge;
+  el.querySelector(".handle").textContent="@passerby_"+rand(100,999)+" ・ たった今";
+  el.querySelector(".post-text").textContent=line;
+  thread.appendChild(el);
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+  card._meta.rep++; syncMeta(card);
+}
+function spawnVictory(thread,card){
+  var type=pick(TYPES.filter(function(t){return !t.rare}));
+  spawnFollow(type,pick(VICTORY),thread,card,"勝利宣言");
+}
+function spawnMob(thread,card){
   var normal=TYPES.filter(function(t){return !t.rare});
   var type=pick(normal);
   var attack=Math.random()<0.5;
   var line=attack? pick(ATTACK) : pick(ADMONISH);
-  var timeline=$("timeline");
   var el=document.createElement("article"); el.className="reply mob";
   el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:'+type.color+'"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
   el.querySelector(".rname").textContent=type.name;
   el.querySelector(".badge").textContent=attack? "攻撃" : "諭し";
   el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ "+rand(15,40)+"分後";
   el.querySelector(".post-text").textContent=line;
-  attachReplyUI(el,type,card);
-  timeline.appendChild(el);
+  attachReplyUI(el,type,thread,card);
+  thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
   state.fans++;
-  state.likes+= rand(2,12);
-  state.rps+= rand(0,4);
-  var ml=card.querySelector(".m-like"), mr=card.querySelector(".m-rp"), mrep=card.querySelector(".m-reply");
-  if(ml) ml.textContent=state.likes.toLocaleString();
-  if(mr) mr.textContent=state.rps.toLocaleString();
-  if(mrep) mrep.textContent=state.fans;
+  var lk=rand(2,12), rp=rand(0,4);
+  state.likes+=lk; state.rps+=rp;
+  card._meta.like+=lk; card._meta.rp+=rp; card._meta.rep++;
+  syncMeta(card);
   updateStats();
 }
-$("postBtn").addEventListener("click",postNow);
-$("resetBtn").addEventListener("click",function(){
+var ENDINGS={
+  jigou:{label:"自業自得エンド",title:"黄金の檻と、100万人の監視員",body:"承認欲求の頂点で、過去にあなたがばら撒いた「嘘」という名のブーメランが後頭部に刺さりました。かつての信者たちは今や執拗な捜査官となり、あなたが晒した贅沢な暮らしの裏側を、一粒残らず食い荒らすのを待っています。"},
+  legal:{label:"法的措置エンド",title:"正義の味方の、華麗なる敗北",body:"「悪を暴く」という快楽に溺れたその指先が、ついに重厚な封筒——もとい内容証明郵便を掴み取りました。次はタイムラインではなく、冷房の効きすぎた法廷で、あなたの華麗な論破スキルを披露する番です。"},
+  safe:{label:"無事エンド",title:"凪のち、完全な忘却",body:"炎上を恐れるあまり、誰の心も動かさない「無味乾燥な砂漠」のようなアカウントを完成させました。明日には誰もあなたのIDを覚えていないでしょうが、少なくとも今夜は、身元を特定される怯えなしに枕を高くして眠れます。"},
+  real:{label:"現実帰還エンド",title:"教祖の失踪、あるいはただのログアウト",body:"阿鼻叫喚の信者たちがスマホの中で泣き叫ぶ中、あなたは最後の一撃——電源ボタン——を押し込みました。青白い光から解放されたあなたの瞳には、今、数年ぶりに「広告の入らない本物の景色」が映っています。"}
+};
+function showEnding(key){
+  if(state.ended) return;
+  state.ended=true;
   state.timers.forEach(clearTimeout); state.timers=[];
-  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,totalPlanned:0,done:0,bonus:0,dep:0,depMax:false};
+  state.posting=false;
+  var e=ENDINGS[key]; if(!e) return;
+  $("endingLabel").textContent=e.label;
+  $("endingTitle").textContent=e.title;
+  $("endingBody").textContent=e.body;
+  $("ending").hidden=false;
+  window.scrollTo({top:0});
+}
+function fullReset(){
+  state.timers.forEach(clearTimeout); state.timers=[];
+  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,stamped:false,dep:0,depMax:false,accusePosts:0,criticWins:0,ended:false,accuseNext:false};
+  $("ending").hidden=true;
   $("timeline").innerHTML='<div class="empty" id="emptyState">タイムラインはまだ静かです。<br>投稿すると、0.8〜1.5秒おきに信者が1人ずつ流れ込んできます。</div>';
   $("postInput").value="";
   $("resetWrap").classList.remove("show");
   $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
   updateStats(); window.scrollTo({top:0,behavior:"smooth"});
-});
+}
+$("postBtn").addEventListener("click",postNow);
+$("resetBtn").addEventListener("click",fullReset);
+$("endingResetBtn").addEventListener("click",fullReset);
+$("putPhoneBtn").addEventListener("click",function(){ showEnding("real"); });
 updateStats();
 </script>
 </body>
