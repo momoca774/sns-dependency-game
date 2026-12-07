@@ -96,6 +96,12 @@ textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
 .ending-inner h2{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:30px;line-height:1.35;margin:16px 0 14px}
 .ending-inner p{line-height:2;font-size:15.5px;margin:0 0 26px}
 .ending-inner .btn-primary{flex:none}
+.post-kind{font-size:11px;font-weight:900;letter-spacing:.04em;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.post-kind.normal{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+.post-kind.accuse{background:#D7263D;color:#fff}
+.reply.bland{opacity:.82;box-shadow:none}
+.reply.bland .post-text{font-size:14px;color:var(--muted)}
+.quiet-note{font-size:12.5px;color:var(--muted);margin:10px 2px 0 18px;font-weight:700}
 .reply.mob{margin-left:54px}
 @media(max-width:520px){ .reply.mob{margin-left:34px} .stamp{font-size:25px;top:56px;right:10px} }
 .post-head{display:flex;gap:10px;align-items:center}
@@ -141,7 +147,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
 <div class="wrap">
   <header class="hero">
     <h1>SNS依存<span>育成ゲーム</span></h1>
-    <p>投稿ボタンを押すだけ。<b>何を書いても、いいねと全肯定のリプライが止まらなくなる。</b><br>日常のつぶやきでも、硬い告発ポストでも、反応は同じ——崇拝、気遣い、代弁、拡散。信者にちやほやされる「ちやほや度」と、投稿や返信を繰り返すほど上がる「SNS依存度」、2つの軸で育っていくシミュレーションです。レアな大信者さまが現れることも。</p>
+    <p>投稿ボタンを押すだけ。<b>でも、普通の投稿はほとんど伸びない。</b><br>日常のつぶやきは炎上しないからコメントも付かず、いいねも数個で止まって静まり返る。逆に「告発ポスト」を投げた時だけ、崇拝、気遣い、代弁、拡散——全肯定の信者が一斉に群がってくる。その落差で育っていくシミュレーションです。レアな大信者さまが現れることも。</p>
   </header>
 
   <div class="stats" aria-label="カウンター">
@@ -155,12 +161,12 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
     <div class="meter-wrap">
       <div class="meter-head"><span>ちやほや度</span><em id="meterPct">0%</em></div>
       <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
-      <div class="meter-note" id="meterNote">まだ誰も来ていない。投稿すると信者が集まってくるよ。</div>
+      <div class="meter-note" id="meterNote">まだ誰も来ていない。告発ポストを投稿すると信者が集まってくるよ。</div>
     </div>
     <div class="meter-wrap">
       <div class="meter-head"><span>SNS依存度</span><em id="depPct" class="dep-em">0%</em></div>
       <div class="meter"><div class="meter-fill dep" id="depFill"></div></div>
-      <div class="meter-note"><b id="depStage">まだ余裕</b> — 信者への返信 +4／再投稿 +5／初回投稿 +3／生成ボタン +1</div>
+      <div class="meter-note"><b id="depStage">まだ余裕</b> — 信者への返信 +4／告発の再投稿 +5／告発の初回投稿 +3／生成ボタン +1／普通の投稿 +0</div>
     </div>
   </div>
 
@@ -172,13 +178,13 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
       <button class="btn btn-sub" id="randomBtn">🎲 おまかせ（日常）</button>
       <button class="btn btn-accuse" id="accuseBtn">⚠ 告発ポスト生成</button>
     </div>
-    <p class="hint">「おまかせ」は他愛ない日常ネタ、「告発ポスト生成」は文体仕様だけで作った硬い告発文が入ります。核は格安予約アプリ×ホテルの題材です。どちらで投稿しても、集まってくる反応の熱量は変わりません。</p>
+    <p class="hint">「おまかせ（日常）」や自由入力の普通の投稿は、炎上しないので反応がほぼありません（いいね0〜3、リプ0〜1件、メーターは動きません）。「告発ポスト生成」で作った投稿だけが信者を集め、メーターが動きます。核は格安予約アプリ×ホテルの題材です。</p>
   </section>
 
   <div class="rare-banner" id="rareBanner">✦ レア信者あらわる！ ✦</div>
 
   <main class="timeline" id="timeline">
-    <div class="empty" id="emptyState">タイムラインはまだ静かです。<br>投稿すると、0.8〜1.5秒おきに信者が1人ずつ流れ込んできます。</div>
+    <div class="empty" id="emptyState">タイムラインはまだ静かです。<br>普通の投稿は静かなまま。告発ポストを投稿すると、信者が1人ずつ流れ込んできます。</div>
   </main>
 
   <div class="reset-wrap" id="resetWrap">
@@ -187,7 +193,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-
 
   <section class="about">
     <b>このゲームについて</b><br>
-    投稿1件につき、信者は6〜9人ランダムで集まります。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度は1回の投稿では満タンになりません。1回の投稿の群がりで上がるのは合計+12〜15程度で、投稿と返信を何度も重ねて100%に届いた時にだけ、あなたの投稿に大きな赤い「自業自得」スタンプが押されます。投稿はリセットなしで何度でも重ねられ、メーターとカウンターは持ち越されます（最初からやり直す時だけ全リセット）。SNS依存度は別軸で、配点は初回投稿+3／再投稿+5／信者への返信+4／「告発ポスト生成」や「おまかせ」の使用+1です。エンディングは4種類（自業自得／法的措置／無事／現実帰還）あり、告発ポストでの投稿が通算5回、批判者への対応成功が通算5回でも分岐します。画面右下の「スマホを置く」ボタンで、いつでも現実帰還エンドに行けます。2回目の投稿以降、たまに「通りすがりの一般人」が疑問リプ（批判）を付けると、対応を選ぶボタンが出ます（丁寧に返す／無視する／信者に任せる／煽り返す）。ちやほや度が60%以上なら信者が群がって批判者を追い払い、撤退させてくれますが、60%未満だと批判者の増援が来て、ちやほや度が下がったり信者が1人去ったりすることもあります。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が+3され（依存度も+4）、相手の信者が労いや評価の追加返信をくれます（他の信者の便乗つき）。
+    普通の投稿（「おまかせ（日常）」と自由入力）は、炎上しないので反応がほぼありません。いいねは0〜3だけ、リプは0〜1件の素っ気ないものだけで、ちやほや度もSNS依存度も上がらず、批判者も来ません。投稿カードだけが静かに残ります。対して「告発ポスト生成」で作った投稿には、信者がちやほや度に応じて3人から最大14人まで集まります（ちやほや度が上がるほど、群がりもいいね・リポストの伸びも大きくなります）。タイプは全10種で、教祖型「大信者さま」は約5%のレア出現です。いいねやリポストは信者が来るたびに増えていきます（拡散型が来るとリポストが跳ねます）。ちやほや度は1回の告発投稿では満タンになりません。1回の群がりで上がるのは合計+6〜8までで、群がる人数が増えても上昇ペースは変わらず、いいね数でも上がりません。100%に届いてもゲームは終わらず、「承認のシャワーに溺れている…」状態のまま続きます。投稿はリセットなしで何度でも重ねられ、メーターとカウンターは持ち越されます（最初からやり直す時だけ全リセット）。SNS依存度は別軸で、配点は告発の初回投稿+3／再投稿+5／信者への返信+4／「告発ポスト生成」や「おまかせ」の使用+1です（普通の投稿そのものでは上がりません）。エンディングは4種類（自業自得／法的措置／無事／現実帰還）あり、告発ポストでの投稿が通算5回、批判者への対応成功が通算5回でも分岐します。自業自得エンドは群がられただけでは発動せず、批判者への対応で「煽り返す」を通算3回選んだ時に、信者の掘り起こしリプから発動します。画面右下の「スマホを置く」ボタンで、いつでも現実帰還エンドに行けます。告発投稿では2回目の投稿以降、たまに「通りすがりの一般人」が疑問リプ（批判）を付けると、対応を選ぶボタンが出ます（丁寧に返す／無視する／信者に任せる／煽り返す）。ちやほや度が60%以上なら信者が群がって批判者を追い払い、撤退させてくれますが、60%未満だと批判者の増援が来て、ちやほや度が下がったり信者が1人去ったりすることもあります。信者の返信には「返信する」ボタンがあり、テンプレや自由入力で返すと、ちやほや度が+1され（依存度も+4、批判者対応の成功も+1／失敗は-4）、相手の信者が労いや評価の追加返信をくれます（他の信者の便乗つき）。
     <div class="types">
       <span class="chip">全肯定bot｜崇拝型</span><span class="chip">おかん系信者｜気遣い型</span><span class="chip">代弁ファイター｜代弁型</span><span class="chip">拡散まにあ｜拡散型</span><span class="chip">古参ウォッチャー｜古参型</span><span class="chip">もっと見せて君｜需要型</span><span class="chip">深読み考察班｜深読み型</span><span class="chip">自業自得奉行｜断罪型</span><span class="chip">関西弁ガチ恋おじさん｜ガチ恋型</span><span class="chip" style="border-color:var(--gold);background:var(--gold-bg)">大信者さま｜教祖型・レア</span>
     </div>
@@ -327,6 +333,18 @@ var REINFORCE = [
 "盲目的なファンが囲ってる間に、どんどんボロが出てきてるぞ。見苦しいなあ。",
 "お、援護射撃か？でもその程度のガバガバな論理じゃ、この炎上は防ぎきれないぜ。"
 ];
+var DIGUP = [
+"あれ？前の投稿で言ってたことと、今の話、違くないですか？ ちょっと過去の投稿を遡って確認してみますね…",
+"待ってください。数ヶ月前の投稿では真逆のことを言っていませんでしたか？ スクショ、残ってますよ…",
+"ん？この言い分、前回の騒動の時と言ってることが食い違ってませんか？ 掘り返してみたら色々出てきそうな気が…"
+];
+var BUZZ = [
+"えっ…確かに、言ってることが前と違うような…",
+"ま、まさか…。ずっと信じてきたのに…",
+"ざわ…ざわ…（タイムラインがざわつき始めた）",
+"ちょっと待って、私も前の投稿を見返してくる…",
+"あの時の説明と今の話、辻褄が合わない気がしてきた…"
+];
 var VICTORY = [
 "捨て台詞吐いて逃げるとか、最高にダサいな！二度と絡んでくるなよ。",
 "はい論破。適当な難癖つけて荒らそうとしても、私たちの絆は壊せないから。",
@@ -351,7 +369,7 @@ var BINJOU = [
 "便乗で恐縮ですが、私からも全力で感謝を！主さんはやっぱり別格です！",
 "この空気、最高すぎる…！主さんと信者の絆は永遠ですね！"
 ];
-var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,stamped:false,dep:0,depMax:false,accusePosts:0,criticWins:0,ended:false,accuseNext:false};
+var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,criticWins:0,provokeCount:0,ended:false,accuseNext:false};
 var $=function(id){return document.getElementById(id)};
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
@@ -365,15 +383,8 @@ function updateStats(){
   var pct=Math.max(0,Math.min(100,Math.round((state.praise||0)/3)));
   $("meterFill").style.width=pct+"%";
   $("meterPct").textContent=pct+"%";
-  if(pct>=100 && !state.stamped){
-    state.stamped=true;
-    var stamps=document.querySelectorAll(".post-card .stamp");
-    if(stamps.length) stamps[0].classList.add("show");
-    var et=setTimeout(function(){ showEnding("jigou"); },1600);
-    state.timers.push(et);
-  }
   var note=$("meterNote");
-  if(pct===0) note.textContent="まだ誰も来ていない。投稿すると信者が集まってくるよ。";
+  if(pct===0) note.textContent="まだ誰も来ていない。告発ポストを投稿すると信者が集まってくるよ。";
   else if(pct<40) note.textContent="信者が集まり始めた…ざわ…ざわ…";
   else if(pct<80) note.textContent="リプ欄が承認と称賛で埋まってきた！";
   else if(pct<100) note.textContent="あと少しでちやほや度MAX！";
@@ -413,8 +424,7 @@ $("randomBtn").addEventListener("click",function(){ $("postInput").value=pick(DA
 $("accuseBtn").addEventListener("click",function(){ $("postInput").value= (Math.random()<0.75? pick(HOTEL_ACCUSE) : pick(ACCUSE)); state.accuseNext=true; $("postInput").focus(); addDep(1); toast("告発ポストを生成したよ（依存度 +1）"); });
 $("postInput").addEventListener("input",function(){ state.accuseNext=false; });
 
-function buildPlan(){
-  var count=rand(6,9);
+function buildPlan(count){
   var normal=TYPES.filter(function(t){return !t.rare});
   var plan=[];
   // decide rare slots: each position 5% chance, ensure rolls independent
@@ -432,33 +442,77 @@ function distribute(total,n){
   for(var r=0;r<rem;r++) arr[order[r]]++;
   return arr;
 }
+var BLAND=["へー","いいですね","そうなんだ","おつかれさまです","なるほど","ふーん","了解です","見ました"];
+var BLAND_NAMES=["通りすがり","フォロワー","近所の人","名無しさん"];
+function spawnBland(thread,card){
+  var el=document.createElement("article"); el.className="reply bland";
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:#B8A88F">・</div><div><div class="name"><span class="rname"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.querySelector(".rname").textContent=pick(BLAND_NAMES);
+  el.querySelector(".handle").textContent="@user_"+rand(100,999)+" ・ "+rand(20,90)+"分後";
+  el.querySelector(".post-text").textContent=pick(BLAND);
+  thread.appendChild(el);
+  card._meta.rep++; syncMeta(card);
+  // bland reply: no fans, no praise, no dep
+}
 function postNow(){
   if(state.posting) return;
   var text=$("postInput").value.trim();
   if(!text) text=pick(DAILY);
+  var isAccuse=!!state.accuseNext; state.accuseNext=false;
   state.posting=true;
   state.posts++;
-  var isAccuse=!!state.accuseNext; state.accuseNext=false;
-  if(isAccuse) state.accusePosts++;
-  addDep(state.posts>=2? 5:3);
-  $("postBtn").disabled=true; $("postBtn").textContent="信者が集まっています…";
+  if(isAccuse){ state.accusePosts++; addDep(state.accusePosts>=2? 5:3); }
+  $("postBtn").disabled=true; $("postBtn").textContent=isAccuse? "信者が集まっています…" : "投稿しています…";
   var emptyEl=$("emptyState"); if(emptyEl) emptyEl.style.display="none";
   $("resetWrap").classList.add("show");
   var timeline=$("timeline");
   var thread=document.createElement("div"); thread.className="thread";
   var card=document.createElement("article"); card.className="post-card";
-  card.innerHTML='<div class="stamp" aria-hidden="true">自業自得</div><div class="post-head"><div class="avatar you-av">あ</div><div><div class="name">あなた</div><div class="handle">@you ・ たった今</div></div></div><p class="post-text"></p><div class="post-meta"><span>♥ <b class="m-like">0</b> いいね</span><span>↻ <b class="m-rp">0</b> リポスト</span><span>💬 <b class="m-reply">0</b> 返信</span></div>';
+  card.innerHTML='<div class="post-head"><div class="avatar you-av">あ</div><div><div class="name">あなた<span class="post-kind '+(isAccuse?"accuse":"normal")+'">'+(isAccuse?"告発ポスト":"ふつうの投稿")+'</span></div><div class="handle">@you ・ たった今</div></div></div><p class="post-text"></p><div class="post-meta"><span>♥ <b class="m-like">0</b> いいね</span><span>↻ <b class="m-rp">0</b> リポスト</span><span>💬 <b class="m-reply">0</b> 返信</span></div>';
   card.querySelector(".post-text").textContent=text;
   card._meta={like:0,rp:0,rep:0};
   thread.appendChild(card);
   timeline.insertBefore(thread, timeline.firstChild);
   $("postInput").value="";
-  var plan=buildPlan();
-  var shares=distribute(rand(12,15), plan.length);
   updateStats();
+  if(!isAccuse){
+    // ---- quiet normal post: likes 0-3, replies 0-1 bland, no praise/dep, no critic ----
+    var quietLikes=rand(0,3);
+    var quietReplies=rand(0,1);
+    var qDelay=900;
+    var lt=setTimeout(function(){
+      state.likes+=quietLikes; card._meta.like+=quietLikes; syncMeta(card); updateStats();
+    }, qDelay);
+    state.timers.push(lt);
+    if(quietReplies===1){
+      qDelay+=rand(900,1500);
+      var rt=setTimeout(function(){ spawnBland(thread,card); }, qDelay);
+      state.timers.push(rt);
+    } else {
+      qDelay+=600;
+      var nt=setTimeout(function(){
+        var note=document.createElement("div"); note.className="quiet-note"; note.textContent="……静かだ。誰も反応しない。";
+        thread.appendChild(note);
+      }, qDelay);
+      state.timers.push(nt);
+    }
+    var qFinish=setTimeout(function(){
+      state.posting=false;
+      $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
+      toast(quietReplies===1? "投稿したけど…いいね "+quietLikes+"、リプ1件だけ" : "投稿したけど…いいね "+quietLikes+" だけ。静まり返っている");
+    }, qDelay+400);
+    state.timers.push(qFinish);
+    return;
+  }
+  // ---- accusation post: crowd size scales with current praise % ----
+  var praisePctNow=Math.max(0,Math.min(100,Math.round((state.praise||0)/3)));
+  var crowdCount=Math.min(14, 3+Math.floor(praisePctNow/9));
+  var plan=buildPlan(crowdCount);
+  var shares=distribute(rand(6,8), plan.length);
   var fansBefore=state.fans;
   var delay=700;
-  var doubtAt=(state.posts>=2 && plan.length>=5 && Math.random()<0.6)? 3 : -1;
+  var accuseCount=state.accusePosts;
+  var doubtAt=(accuseCount>=2 && Math.random()<0.6)? Math.min(2,plan.length) : -1;
   plan.forEach(function(type,idx){
     delay+= rand(800,1500);
     var timer=setTimeout(function(){ spawnReply(type,thread,card,shares[idx]); },delay);
@@ -469,12 +523,11 @@ function postNow(){
       state.timers.push(dt);
     }
   });
-  // finish timer
   var finishTimer=setTimeout(function(){
     state.posting=false;
     $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
-    if(isAccuse && state.accusePosts>=5){ showEnding("legal"); return; }
-    if(state.posts===1) toast("味をしめた…！ もう一度投稿してみよう");
+    if(state.accusePosts>=5){ showEnding("legal"); return; }
+    if(state.accusePosts===1) toast("味をしめた…！ 告発すると人が集まる");
     else toast("投稿完了！ "+(state.fans-fansBefore)+"人の信者が集まったよ");
   }, delay+400);
   state.timers.push(finishTimer);
@@ -491,8 +544,10 @@ function spawnReply(type,thread,card,share){
   thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
   state.fans++;
-  var lk= type.rare? rand(40,90) : rand(3,22);
-  var rp= type.key==="spread"? rand(18,45) : (type.rare? rand(20,50): rand(0,8));
+  var pctNow=Math.max(0,Math.min(100,Math.round((state.praise||0)/3)));
+  var scale=1+pctNow/25;
+  var lk= type.rare? Math.round(rand(15,40)*scale) : Math.round(rand(2,10)*scale);
+  var rp= type.key==="spread"? Math.round(rand(5,15)*scale) : (type.rare? Math.round(rand(8,20)*scale): Math.round(rand(0,4)*scale));
   state.likes+=lk; state.rps+=rp;
   card._meta.like+=lk; card._meta.rp+=rp; card._meta.rep++;
   if(type.rare){
@@ -545,9 +600,9 @@ function attachReplyUI(el,type,thread,card){
     thread.appendChild(mine);
     mine.scrollIntoView({behavior:"smooth",block:"nearest"});
     card._meta.rep++; syncMeta(card);
-    addPraise(3);
+    addPraise(1);
     addDep(4);
-    toast("返信した！ ちやほや度 +3＆依存度 +4");
+    toast("返信した！ ちやほや度 +1＆依存度 +4");
     var t1=setTimeout(function(){ spawnFollow(type,pick(ECSTATIC),thread,card,"労い"); },rand(600,1100));
     state.timers.push(t1);
     var others=TYPES.filter(function(t){return !t.rare && t.key!==type.key});
@@ -594,7 +649,42 @@ function spawnDoubt(thread,card){
   thread.appendChild(el);
   el.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+function spawnBuzz(thread,card,type,line,badge){
+  var el=document.createElement("article"); el.className="reply doubt mob";
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:#A41623"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.querySelector(".rname").textContent=type.name;
+  el.querySelector(".badge").textContent=badge;
+  el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ たった今";
+  el.querySelector(".post-text").textContent=line;
+  thread.appendChild(el);
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+  card._meta.rep++; syncMeta(card);
+}
+function triggerBoomerang(thread,card){
+  var digType=pick(TYPES.filter(function(t){return t.key==="deep"||t.key==="old"}));
+  var delay=900;
+  var t1=setTimeout(function(){ spawnBuzz(thread,card,digType,pick(DIGUP),"掘り起こし"); },delay);
+  state.timers.push(t1); delay+=rand(800,1200);
+  var buzzCount=rand(2,3);
+  for(var i=0;i<buzzCount;i++){
+    var bt=setTimeout(function(){
+      var t=pick(TYPES.filter(function(x){return !x.rare}));
+      spawnBuzz(thread,card,t,pick(BUZZ),"ざわつき");
+    },delay);
+    state.timers.push(bt); delay+=rand(700,1100);
+  }
+  var et=setTimeout(function(){ showEnding("jigou"); },delay+600);
+  state.timers.push(et);
+}
 function resolveCritic(choice,thread,card,result){
+  if(choice==="provoke"){
+    state.provokeCount=(state.provokeCount||0)+1;
+    if(state.provokeCount>=3){
+      result.textContent="煽り返した！（通算3回目）…あれ、信者の様子がおかしい。";
+      triggerBoomerang(thread,card);
+      return;
+    }
+  }
   var praiseAtChoice=state.praise||0;
   var mod=0, note="";
   if(choice==="polite"){
@@ -631,9 +721,9 @@ function resolveCritic(choice,thread,card,result){
       state.timers.push(vt); delay+=rand(500,900);
     }
     var bt=setTimeout(function(){
-      addPraise(2);
+      addPraise(1);
       if(state.criticWins>=5){ showEnding("safe"); }
-      else toast("信者が守ってくれた！ ちやほや度 +2");
+      else toast("信者が守ってくれた！ ちやほや度 +1");
     },delay);
     state.timers.push(bt);
   } else {
@@ -707,9 +797,9 @@ function showEnding(key){
 }
 function fullReset(){
   state.timers.forEach(clearTimeout); state.timers=[];
-  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,stamped:false,dep:0,depMax:false,accusePosts:0,criticWins:0,ended:false,accuseNext:false};
+  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,criticWins:0,provokeCount:0,ended:false,accuseNext:false};
   $("ending").hidden=true;
-  $("timeline").innerHTML='<div class="empty" id="emptyState">タイムラインはまだ静かです。<br>投稿すると、0.8〜1.5秒おきに信者が1人ずつ流れ込んできます。</div>';
+  $("timeline").innerHTML='<div class="empty" id="emptyState">タイムラインはまだ静かです。<br>普通の投稿は静かなまま。告発ポストを投稿すると、信者が1人ずつ流れ込んできます。</div>';
   $("postInput").value="";
   $("resetWrap").classList.remove("show");
   $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
