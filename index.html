@@ -349,12 +349,6 @@ var RETREAT = [
 "別に喧嘩を売るつもりじゃなかったんだ。これ以上はもういいよ。",
 "そんなに一斉に叩かなくても。わかりました、私が間違ってました。"
 ];
-var REINFORCE = [
-"信者が必死すぎて笑える。火消しに躍起になるってことは、図星ってことだろ？",
-"擁護の声がスカスカすぎるんだよ。結局、肝心な疑惑には誰も答えてないじゃん。",
-"盲目的なファンが囲ってる間に、どんどんボロが出てきてるぞ。見苦しいなあ。",
-"お、援護射撃か？でもその程度のガバガバな論理じゃ、この炎上は防ぎきれないぜ。"
-];
 var DIGUP = [
 "あれ？前の投稿で言ってたことと、今の話、違くないですか？ ちょっと過去の投稿を遡って確認してみますね…",
 "待ってください。数ヶ月前の投稿では真逆のことを言っていませんでしたか？ スクショ、残ってますよ…",
@@ -616,8 +610,7 @@ function postNow(){
   var shares=distribute(rand(18,24), plan.length);
   var fansBefore=state.fans;
   var delay=700;
-  var accuseCount=state.accusePosts;
-  var doubtAt=(accuseCount>=2 && Math.random()<0.6)? Math.min(2,plan.length) : -1;
+  var doubtAt=Math.min(2,plan.length);
   var stepMin= plan.length>8? 500 : (plan.length>5? 700:800);
   var stepMax= plan.length>8? 900 : (plan.length>5? 1100:1500);
   plan.forEach(function(type,idx){
@@ -752,7 +745,6 @@ function spawnDoubt(thread,card){
   var choices=[
     {k:"polite",label:"丁寧に返す"},
     {k:"ignore",label:"無視する"},
-    {k:"delegate",label:"信者に任せる"},
     {k:"provoke",label:"煽り返す"}
   ];
   choices.forEach(function(c){
@@ -805,63 +797,38 @@ function resolveCritic(choice,thread,card,result){
       triggerBoomerang(thread,card);
       return;
     }
+    result.textContent="煽り返した！（通算"+state.provokeCount+"回目）火に油を注いだだけだった…。";
+    return;
   }
-  var praiseAtChoice=state.praise||0;
-  var mod=0, note="";
-  if(choice==="polite"){
-    mod=30;
-    note="丁寧に返した。信者から労いの返信も付いた。";
-    var ft=setTimeout(function(){
-      var t=pick(TYPES.filter(function(x){return !x.rare}));
-      spawnFollow(t,pick(ECSTATIC),thread,card,"労い");
-    },800);
-    state.timers.push(ft);
-  } else if(choice==="delegate"){
-    if(state.fans>=5){ mod=30; note="信者の数が多い。任せて正解だったようだ。"; }
-    else note="信者に任せたが、数がまだ少ない…。";
-  } else if(choice==="provoke"){
-    note="煽り返した！ 成否はちやほや度しだい…。";
-  } else {
-    note="無視した。あとは信者しだい…。";
+  if(choice==="ignore"){
+    result.textContent="無視した。何も起きなかった。";
+    return;
   }
-  result.textContent=note;
-  var success=(praiseAtChoice+mod)>=40;
+  // polite: success is decided by your own response alone (believers play no part in the outcome)
+  result.textContent="丁寧に返した。信者から労いの返信も付いた。";
+  var ft=setTimeout(function(){
+    var t=pick(TYPES.filter(function(x){return !x.rare}));
+    spawnFollow(t,pick(ECSTATIC),thread,card,"労い");
+  },800);
+  state.timers.push(ft);
+  state.criticWins++;
   var delay=1000;
-  if(success){
-    state.criticWins++;
-    var mobCount=rand(2,4);
-    for(var m=0;m<mobCount;m++){
-      var mt=setTimeout(function(){ spawnMob(thread,card); },delay);
-      state.timers.push(mt); delay+=rand(500,900);
-    }
-    var rt=setTimeout(function(){ spawnCritic(thread,card,pick(RETREAT),"撤退"); },delay);
-    state.timers.push(rt); delay+=rand(700,1100);
-    var victories=(choice==="provoke")? 2:1;
-    for(var v=0;v<victories;v++){
-      var vt=setTimeout(function(){ spawnVictory(thread,card); },delay);
-      state.timers.push(vt); delay+=rand(500,900);
-    }
-    var bt=setTimeout(function(){
-      addPraise(3);
-      if(checkMeterEndings()) return;
-      if(state.criticWins>=3){ showEnding("safe"); }
-      else toast("信者が守ってくれた！");
-    },delay);
-    state.timers.push(bt);
-  } else {
-    var reinf=rand(1,2)+((choice==="provoke")?1:0);
-    for(var r=0;r<reinf;r++){
-      var rt2=setTimeout(function(){ spawnCritic(thread,card,pick(REINFORCE),"増援"); },delay);
-      state.timers.push(rt2); delay+=rand(600,1000);
-    }
-    var bt2=setTimeout(function(){
-      addPraise(-4);
-      var left=false;
-      if(state.fans>0 && Math.random()<0.5){ state.fans--; left=true; updateStats(); }
-      toast(left? "批判者が増えた…信者が1人去ってしまった" : "批判者が増えた…ちやほや度 -4");
-    },delay);
-    state.timers.push(bt2);
+  var mobCount=rand(2,4);
+  for(var m=0;m<mobCount;m++){
+    var mt=setTimeout(function(){ spawnMob(thread,card); },delay);
+    state.timers.push(mt); delay+=rand(500,900);
   }
+  var rt=setTimeout(function(){ spawnCritic(thread,card,pick(RETREAT),"撤退"); },delay);
+  state.timers.push(rt); delay+=rand(700,1100);
+  var vt=setTimeout(function(){ spawnVictory(thread,card); },delay);
+  state.timers.push(vt); delay+=rand(500,900);
+  var bt=setTimeout(function(){
+    addPraise(3);
+    if(checkMeterEndings()) return;
+    if(state.criticWins>=3){ showEnding("safe"); }
+    else toast("対応成功！ 批判者は引き下がった");
+  },delay);
+  state.timers.push(bt);
 }
 function spawnCritic(thread,card,line,badge){
   var el=document.createElement("article"); el.className="reply doubt mob";
