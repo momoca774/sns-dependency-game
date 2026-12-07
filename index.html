@@ -350,6 +350,11 @@ var RETREAT = [
 "別に喧嘩を売るつもりじゃなかったんだ。これ以上はもういいよ。",
 "そんなに一斉に叩かなくても。わかりました、私が間違ってました。"
 ];
+var PRESS = [
+"ほら、誰もまともに反論できないじゃないですか。図星ってことですよね。",
+"信者さんたちは騒ぐばかりで、中身のある反論が一つもないですね。",
+"取り巻きの声だけが大きくて、肝心の説明はゼロ。そういうところですよ。"
+];
 var DIGUP = [
 "あれ？前の投稿で言ってたことと、今の話、違くないですか？ ちょっと過去の投稿を遡って確認してみますね…",
 "待ってください。数ヶ月前の投稿では真逆のことを言っていませんでしたか？ スクショ、残ってますよ…",
@@ -407,7 +412,7 @@ var BINJOU = [
 "便乗で恐縮ですが、私からも全力で感謝を！主さんはやっぱり別格です！",
 "この空気、最高すぎる…！主さんと信者の絆は永遠ですね！"
 ];
-var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,criticWins:0,provokeCount:0,ended:false,accuseNext:false};
+var state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,defenseWins:0,provokeCount:0,ended:false,accuseNext:false};
 var $=function(id){return document.getElementById(id)};
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
@@ -835,21 +840,21 @@ function spawnDoubt(thread,card){
   el.querySelector(".post-text").textContent=pick(DOUBT);
   card._meta.rep++; syncMeta(card);
   var box=document.createElement("div"); box.className="choice-box";
-  var cap=document.createElement("p"); cap.textContent="批判リプが付いた！ どう対応する？";
+  var cap=document.createElement("p"); cap.textContent="批判リプが付いた！ どうする？";
   box.appendChild(cap);
   var grid=document.createElement("div"); grid.className="choice-grid";
   var result=document.createElement("div"); result.className="choice-result";
   var choices=[
-    {k:"polite",label:"丁寧に返す"},
-    {k:"ignore",label:"無視する"},
-    {k:"provoke",label:"煽り返す"}
+    {k:"watch",label:"見守る（信者に任せる）"},
+    {k:"provoke",label:"自分で煽り返す"}
   ];
   choices.forEach(function(c){
     var b=document.createElement("button"); b.type="button"; b.className="choice-btn"; b.textContent=c.label;
     b.addEventListener("click",function(){
       grid.querySelectorAll(".choice-btn").forEach(function(x){ x.disabled=true; });
       b.classList.add("chosen");
-      resolveCritic(c.k,thread,card,result);
+      if(c.k==="provoke") resolveProvoke(thread,card,result);
+      else runDefense(thread,card,result);
     });
     grid.appendChild(b);
   });
@@ -886,46 +891,91 @@ function triggerBoomerang(thread,card){
   var et=setTimeout(function(){ showEnding("jigou"); },delay+600);
   state.timers.push(et);
 }
-function resolveCritic(choice,thread,card,result){
-  if(choice==="provoke"){
-    state.provokeCount=(state.provokeCount||0)+1;
-    if(state.provokeCount>=3){
-      result.textContent="煽り返した！（通算3回目）…あれ、信者の様子がおかしい。";
-      triggerBoomerang(thread,card);
-      return;
-    }
-    result.textContent="煽り返した！（通算"+state.provokeCount+"回目）火に油を注いだだけだった…。";
+function resolveProvoke(thread,card,result){
+  state.provokeCount=(state.provokeCount||0)+1;
+  if(state.provokeCount>=3){
+    result.textContent="自分で煽り返した！（通算3回目）…あれ、信者の様子がおかしい。";
+    triggerBoomerang(thread,card);
     return;
   }
-  if(choice==="ignore"){
-    result.textContent="無視した。何も起きなかった。";
-    return;
+  result.textContent="自分で煽り返した！（通算"+state.provokeCount+"回目）火に油を注いだだけだった…。";
+}
+function defenseRequired(){
+  var n=state.accusePosts||1;
+  if(n<=1) return 6;
+  if(n===2) return 9;
+  if(n===3) return 12;
+  return 15;
+}
+function spawnDefenseReply(thread,card){
+  var roll=Math.random();
+  var type,line,badge;
+  var normal=TYPES.filter(function(t){return !t.rare});
+  if(roll<0.4){ type=pick(normal); line=pick(ATTACK); badge="攻撃"; }
+  else if(roll<0.7){ type=pick(normal); line=pick(ADMONISH); badge="諭し"; }
+  else { type=typeByKey("speak"); line=pick(type.lines); badge="代弁"; }
+  var el=document.createElement("article"); el.className="reply mob";
+  el.innerHTML='<div class="post-head"><div class="avatar" style="background:'+type.color+'">'+type.emoji+'</div><div><div class="name"><span class="rname"></span><span class="badge" style="background:'+type.color+'"></span></div><div class="handle"></div></div></div><p class="post-text"></p>';
+  el.querySelector(".rname").textContent=type.name;
+  el.querySelector(".badge").textContent=badge;
+  el.querySelector(".handle").textContent="@fan_"+type.key+"_"+rand(100,999)+" ・ たった今";
+  el.querySelector(".post-text").textContent=line;
+  thread.appendChild(el);
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+  var lk=rand(1,6);
+  state.likes+=lk;
+  card._meta.like+=lk; card._meta.rep++;
+  syncMeta(card); updateStats();
+}
+function runDefense(thread,card,result){
+  var required=defenseRequired();
+  var fansAtStart=state.fans;
+  var success=fansAtStart>=required;
+  var total= success? required+rand(0,3) : Math.max(1,fansAtStart);
+  var replyCount=Math.max(2,Math.min(7,total));
+  var shares=distribute(total,replyCount);
+  var arrived=0;
+  result.textContent="防衛戦！ 信者が駆けつけている…（0人／必要 "+required+"人）";
+  var delay=500;
+  for(var i=0;i<replyCount;i++){
+    (function(share,d){
+      var t=setTimeout(function(){
+        spawnDefenseReply(thread,card);
+        arrived+=share;
+        result.textContent="防衛戦！ 信者が駆けつけている…（"+arrived+"人／必要 "+required+"人）";
+      },d);
+      state.timers.push(t);
+    })(shares[i],delay);
+    delay+=rand(450,750);
   }
-  // polite: success is decided by your own response alone (believers play no part in the outcome)
-  result.textContent="丁寧に返した。信者から労いの返信も付いた。";
-  var ft=setTimeout(function(){
-    var t=pick(TYPES.filter(function(x){return !x.rare}));
-    spawnFollow(t,pick(ECSTATIC),thread,card,"労い");
-  },800);
-  state.timers.push(ft);
-  state.criticWins++;
-  var delay=1000;
-  var mobCount=rand(2,4);
-  for(var m=0;m<mobCount;m++){
-    var mt=setTimeout(function(){ spawnMob(thread,card); },delay);
-    state.timers.push(mt); delay+=rand(500,900);
+  if(success){
+    var rt=setTimeout(function(){ spawnCritic(thread,card,pick(RETREAT),"撤退"); },delay);
+    state.timers.push(rt); delay+=rand(600,900);
+    var vt=setTimeout(function(){ spawnVictory(thread,card); },delay);
+    state.timers.push(vt); delay+=rand(500,800);
+    var ft=setTimeout(function(){
+      state.defenseWins=(state.defenseWins||0)+1;
+      addPraise(3);
+      result.textContent="防衛成功！ 信者たちが批判者を追い返した（ちやほや度 +3）";
+      if(checkMeterEndings()) return;
+      if(state.defenseWins>=3){ showEnding("castle"); }
+      else toast("防衛成功！ 自分が叩かずとも、信者が叩いてくれた");
+    },delay);
+    state.timers.push(ft);
+  } else {
+    var pt=setTimeout(function(){ spawnCritic(thread,card,pick(PRESS),"追撃"); },delay);
+    state.timers.push(pt); delay+=rand(600,900);
+    var ft2=setTimeout(function(){
+      var leave=rand(2,3);
+      state.fans=Math.max(0,state.fans-leave);
+      addPraise(-6);
+      updateStats();
+      result.textContent="防衛失敗…信者が足りず、批判が刺さってしまった（ちやほや度 -6、信者 "+leave+"人が離れた）";
+      if(checkMeterEndings()) return;
+      toast("防衛失敗…信者が"+leave+"人離れていった");
+    },delay);
+    state.timers.push(ft2);
   }
-  var rt=setTimeout(function(){ spawnCritic(thread,card,pick(RETREAT),"撤退"); },delay);
-  state.timers.push(rt); delay+=rand(700,1100);
-  var vt=setTimeout(function(){ spawnVictory(thread,card); },delay);
-  state.timers.push(vt); delay+=rand(500,900);
-  var bt=setTimeout(function(){
-    addPraise(3);
-    if(checkMeterEndings()) return;
-    if(state.criticWins>=3){ showEnding("safe"); }
-    else toast("対応成功！ 批判者は引き下がった");
-  },delay);
-  state.timers.push(bt);
 }
 function spawnCritic(thread,card,line,badge){
   var el=document.createElement("article"); el.className="reply doubt mob";
@@ -966,7 +1016,7 @@ function spawnMob(thread,card){
 var ENDINGS={
   jigou:{label:"自業自得エンド",title:"黄金の檻と、100万人の監視員",body:"承認欲求の頂点で、過去にあなたがばら撒いた「嘘」という名のブーメランが後頭部に刺さりました。かつての信者たちは今や執拗な捜査官となり、あなたが晒した贅沢な暮らしの裏側を、一粒残らず食い荒らすのを待っています。"},
   legal:{label:"法的措置エンド",title:"正義の味方の、華麗なる敗北",body:"「悪を暴く」という快楽に溺れたその指先が、ついに重厚な封筒——もとい内容証明郵便を掴み取りました。次はタイムラインではなく、冷房の効きすぎた法廷で、あなたの華麗な論破スキルを披露する番です。"},
-  safe:{label:"無事エンド",title:"凪のち、完全な忘却",body:"炎上を恐れるあまり、誰の心も動かさない「無味乾燥な砂漠」のようなアカウントを完成させました。明日には誰もあなたのIDを覚えていないでしょうが、少なくとも今夜は、身元を特定される怯えなしに枕を高くして眠れます。"},
+  castle:{label:"築城成功エンド",title:"完成した城と、静かな玉座",body:"気づけば、あなたの周りには分厚い信者の壁が築かれていた。批判の声が近づくたび、あなたが指一本動かす前に、信者たちが一斉に立ち上がり、代わりに噛みつき、諭し、追い返してくれる。\n\nもう自分で叩く必要はない。あなたは玉座に座って眺めているだけでいい。城壁の外で何が起きているのかは、もうあなたの知るところではない。\n\n静かだ。あまりにも静かで、少しだけ退屈なくらいだ。でもこの静けさこそ、あなたがずっと欲しかったもののはずだった。"},
   real:{label:"現実帰還エンド",title:"教祖の失踪、あるいはただのログアウト",body:"阿鼻叫喚の信者たちがスマホの中で泣き叫ぶ中、あなたは最後の一撃——電源ボタン——を押し込みました。青白い光から解放されたあなたの瞳には、今、数年ぶりに「広告の入らない本物の景色」が映っています。"},
   swamp:{label:"ちやほや度MAXエンド",title:"承認の底なし沼",body:"タイムラインを更新するたび、通知の赤い数字が私の心臓を動かしてくれる。今日も何百人もの信者が、私の吐いた毒を「救いの言葉」として崇めている。\n\n朝起きてから寝るまで、世界は私を褒め称えることを止めない。心地よい賛辞のシャワーを浴び続けていなければ、自分が形を保てないことには気づかないふりをした。\n\n鏡の中の自分よりも、画面の中のアイコンの方がよほど美しく、力強い。さあ、次は誰を裁こうか？ 拍手が鳴り止まない限り、私はこの玉座から一生降りることはできないのだ。"},
   broken:{label:"SNS依存度MAXエンド",title:"現実生活が破綻した",body:"気がつけば、部屋の隅にはコンビニ弁当の容器が山をなしている。最後にまともな食事を摂ったのがいつか思い出せないが、私のリプライ欄は今日も活気に満ちている。\n\n会社からの着信も、友人からの誘いも、今の私には退屈なノイズでしかない。彼らは私の「正義」の価値を理解していないのだから、関係が切れるのも仕方のないことだ。\n\n督促状のハガキが届いたけれど、今はそれどころではない。最新の告発ポストに、また「いいね」が1万ついた。現実の居場所なんて、これに比べれば随分と安っぽく、くだらないものだ。"},
@@ -994,7 +1044,7 @@ function showEnding(key){
 }
 function fullReset(){
   state.timers.forEach(clearTimeout); state.timers=[];
-  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,criticWins:0,provokeCount:0,ended:false,accuseNext:false};
+  state={likes:0,rps:0,fans:0,posts:0,timers:[],posting:false,praise:0,dep:0,depMax:false,accusePosts:0,defenseWins:0,provokeCount:0,ended:false,accuseNext:false};
   $("ending").hidden=true;
   $("timeline").innerHTML='<div class="empty" id="emptyState">タイムラインはまだ静かです。<br>普通の投稿は静かなまま。告発ポストを投稿すると、信者が1人ずつ流れ込んできます。</div>';
   $("postInput").value="";
