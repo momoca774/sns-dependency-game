@@ -481,6 +481,18 @@ var DAILY_DEVOTED={
  preach:["皆さん見ましたか？この自然体な振る舞いこそが、お方の徳の高さを表しているんですよ。","こんなに素晴らしい方が実在するなんて、今すぐ全世界に拡散して魅力を分からせたいです。"]
 };
 var KANSAI_RE=/やん|やろ|やで|やねん|ほんま|せや|ちゃう|あかん|どない|おおきに|まいど|ねん/;
+var BUZZWORDS=["告発","証拠","被害","被害者","詐欺","悪質","返金","訴訟","通報","注意喚起","拡散希望","拡散してください","違法","契約","消費者","問題","助けて","晒す","記録","証言","内部","告白","真実","闇","黒幕","運営","公式","対応","謝罪","説明","責任","被害届","炎上","デマ","虚偽","隠蔽","捏造","不正"];
+function countBuzz(text){
+  var n=0;
+  for(var i=0;i<BUZZWORDS.length;i++){ if(text.indexOf(BUZZWORDS[i])!==-1) n++; }
+  return n;
+}
+var POSWORDS=["ありがとう","感謝","嬉しい","うれしい","楽しい","楽しみ","美味しい","幸せ","しあわせ","素敵","すてき","かわいい","最高","大好き","元気","応援","お疲れさま","頑張","笑顔","癒し","ほっこり","優しい","おめでとう","成功","できた","やった","おはよう","乾杯","きれい"];
+function countPos(text){
+  var n=0;
+  for(var i=0;i<POSWORDS.length;i++){ if(text.indexOf(POSWORDS[i])!==-1) n++; }
+  return n;
+}
 function laterDailyFan(type,thread,card,delay,line){
   var t=setTimeout(function(){ spawnDailyFan(type,thread,card,line); },delay);
   state.timers.push(t);
@@ -513,6 +525,15 @@ function postNow(){
   var text=$("postInput").value.trim();
   if(!text) text=pick(DAILY);
   var isAccuse=!!state.accuseNext; state.accuseNext=false;
+  var buzzTier=0;
+  var posHit=false;
+  if(!isAccuse){
+    var bh=countBuzz(text);
+    buzzTier= bh>=3? 2 : (bh>=1? 1 : 0);
+    if(buzzTier===2) isAccuse=true;
+    // positive words count only when no buzzword is present (buzz judgment wins ties)
+    if(bh===0) posHit=countPos(text)>0;
+  }
   state.posting=true;
   state.posts++;
   if(isAccuse){ state.accusePosts++; }
@@ -531,6 +552,56 @@ function postNow(){
   $("postInput").value="";
   updateStats();
   if(!isAccuse){
+    if(posHit){
+      // ---- positive words only: a small, warm, healthy bit of growth (no accusation count, no critic) ----
+      var wCount=rand(2,4);
+      var wTypes=TYPES.filter(function(t){return !t.rare});
+      var wPlan=[];
+      for(var wi=0;wi<wCount;wi++) wPlan.push(pick(wTypes));
+      if(KANSAI_RE.test(text) && !wPlan.some(function(t){return t.key==="kansai"})){
+        wPlan[wPlan.length-1]=typeByKey("kansai");
+      }
+      var wShares=distribute(rand(2,4), wPlan.length);
+      var wFansBefore=state.fans;
+      var wDelay=700;
+      wPlan.forEach(function(type,idx){
+        wDelay+=rand(700,1200);
+        var wt=setTimeout(function(){ spawnReply(type,thread,card,wShares[idx]); },wDelay);
+        state.timers.push(wt);
+      });
+      var wFinish=setTimeout(function(){
+        state.posting=false;
+        $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
+        if(checkMeterEndings()) return;
+        toast("投稿した。温かい反応が"+(state.fans-wFansBefore)+"人から届いた");
+      }, wDelay+400);
+      state.timers.push(wFinish);
+      return;
+    }
+    if(buzzTier===1){
+      // ---- free text with a faint accusation scent: a modest crowd gathers, but it is not an accusation post ----
+      var mCount=rand(3,6);
+      var mPlan=buildPlan(mCount);
+      if(KANSAI_RE.test(text) && !mPlan.some(function(t){return t.key==="kansai"})){
+        mPlan[mPlan.length-1]=typeByKey("kansai");
+      }
+      var mShares=distribute(rand(5,10), mPlan.length);
+      var mFansBefore=state.fans;
+      var mDelay=700;
+      mPlan.forEach(function(type,idx){
+        mDelay+=rand(700,1200);
+        var mt=setTimeout(function(){ spawnReply(type,thread,card,mShares[idx]); },mDelay);
+        state.timers.push(mt);
+      });
+      var mFinish=setTimeout(function(){
+        state.posting=false;
+        $("postBtn").disabled=false; $("postBtn").textContent="投稿する";
+        if(checkMeterEndings()) return;
+        toast("投稿した。なぜか信者が"+(state.fans-mFansBefore)+"人集まってきた…？");
+      }, mDelay+400);
+      state.timers.push(mFinish);
+      return;
+    }
     // ---- normal post: reaction grows a little with gathered fans, but meters never move ----
     var fansNow=state.fans;
     var likeCap=3+5*Math.floor(fansNow/10);
